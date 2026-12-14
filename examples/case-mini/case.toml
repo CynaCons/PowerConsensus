@@ -1,0 +1,21 @@
+name = "mini"
+title = "Example rating"
+document = "rating"
+row_id = '^[GLS]-[A-Z0-9]+(-[A-Z0-9]+)?$'
+columns = ["ID", "Value", "Basis", "Locator"]
+locator_column = 4
+unknown_value = "?"
+
+[sources]
+cand = "inputs/sources/candidates.md"
+live = "inputs/sources/live.md"
+
+[[validators]]
+rows = '^S-'
+column = 2
+pattern = '^[1-5?]$'
+
+[poll]
+fields = ["PICK", "RUNNER-UP", "WHY", "CHECKS"]
+tally = "PICK"
+choice_pattern = '^O\d\d$'

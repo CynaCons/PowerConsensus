@@ -1,0 +1,66 @@
+name: Release
+
+# A merge to main whose pyproject.toml names a version with no tag yet IS the
+# release: the tag and the GitHub Release (with the wheel) are created here,
+# so releasing needs no machine that can push tags.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["site/**", "docs/**", "*.md"]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Version and whether it is already released
+        id: v
+        run: |
+          VERSION=$(sed -n 's/^version = "\([^"]*\)".*/\1/p' pyproject.toml | head -1)
+          INIT=$(sed -n 's/^__version__ = "\([^"]*\)".*/\1/p' powerconsensus/__init__.py)
+          if [ -z "$VERSION" ] || [ "$VERSION" != "$INIT" ]; then
+            echo "pyproject.toml ($VERSION) and powerconsensus/__init__.py ($INIT) disagree" >&2; exit 1
+          fi
+          TAG="v$VERSION"
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then SKIP=true; else SKIP=false; fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "skip=$SKIP" >> "$GITHUB_OUTPUT"
+          echo "version $VERSION, tag $TAG, already released: $SKIP"
+      - uses: actions/setup-python@v5
+        if: steps.v.outputs.skip != 'true'
+        with:
+          python-version: "3.12"
+      - name: Test and build
+        if: steps.v.outputs.skip != 'true'
+        run: |
+          git config --global user.name ci
+          git config --global user.email ci@example.invalid
+          python -m pip install ".[test]" build
+          python -m pytest -q
+          python -m build
+      - name: Create GitHub Release
+        if: steps.v.outputs.skip != 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.v.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          files: dist/*
+          generate_release_notes: true
+          body: |
+            ## PowerConsensus ${{ steps.v.outputs.tag }}
+
+            ```
+            pip install "powerconsensus[powerspawn] @ git+https://github.com/CynaCons/PowerConsensus@${{ steps.v.outputs.tag }}"
+            ```
+
+            or `pip install` the wheel attached below. See the README for a first run.

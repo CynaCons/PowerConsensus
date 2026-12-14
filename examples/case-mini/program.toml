@@ -1,0 +1,48 @@
+name = "mini"
+seed = 20261213
+max_proposals = 25
+max_findings = 20
+questions = "never"
+check_chunk = 8
+powerspawn_cwd = "."
+steps = ["setup","draft","rank","check","return","proposals","ballot","outside","repair","hook:score","poll","handover"]
+
+[budget]
+usd = 80
+turns = 60
+hours = 8
+
+[timeouts]
+draft = 2400
+default = 1200
+
+[[authors]]
+name = "claude"
+tool = "spawn_claude"
+vendor = "anthropic"
+model = "opus"
+
+[[authors]]
+name = "codex"
+tool = "spawn_codex"
+vendor = "openai"
+model = "gpt-6.3-astra"
+
+[[authors]]
+name = "grok"
+tool = "spawn_grok"
+vendor = "xai"
+model = "grok-4.6"
+
+[[judges]]
+name = "judge"
+tool = "spawn_copilot"
+vendor = "google"
+model = "gemini"
+embed = false
+
+[[checkers]]
+name = "checker"
+tool = "spawn_cursor"
+vendor = "cursor"
+model = "auto"

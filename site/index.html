@@ -18,6 +18,9 @@
 <script>try{var t=localStorage.getItem('power-tools-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <script src="family/power.js" defer></script>
 <style>
+.shot{margin:0 0 20px;border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:var(--paper)}
+.shot img{width:100%;height:auto}
+.shot figcaption{padding:10px 14px;font-size:13px;color:var(--muted);border-top:1px solid var(--rule)}
 .rec{background:var(--paper);border:1px solid var(--rule);border-radius:12px;overflow:hidden;position:relative}
 .rec::before{content:'';position:absolute;inset:0 0 auto 0;height:3px;background:var(--tool)}
 .rec-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:14px 16px 12px;border-bottom:1px solid var(--rule);background:var(--band)}
@@ -168,12 +171,12 @@
 <section class="pt-hero">
   <div class="pt-wrap">
     <div class="pt-hero-title">
-      <p class="pt-kicker">In design · MIT · local first</p>
+      <p class="pt-kicker">v0.1 · MIT · local first</p>
       <h1 class="pt-display">PowerConsensus: many agents, <em>one document</em>, on the record.</h1>
     </div>
     <div class="pt-hero-copy">
       <p class="pt-lede">Authors and judges from different vendors write, rank, check and vote their way to one document through PowerSpawn. Code does every mechanical step. A test bench measures what each layer of the procedure adds against cheap baselines, and the Recorder shows the whole run as a timeline, a verbatim record and a row-by-row audit trail.</p>
-      <p class="pt-lede" style="margin-top:12px"><strong>Status: in design, nothing to install yet.</strong> First question it will answer: would one author plus one reviewer (B1) have done as well as the full procedure, for less?</p>
+      <p class="pt-lede" style="margin-top:12px"><strong>v0.1: the runner and the Recorder work.</strong> Install it from GitHub with pip and try the bundled example with <code>pcons run --fake</code>: <a href="https://github.com/CynaCons/PowerConsensus#quick-start">quick start</a>. The bench that answers the first question (would one author plus one reviewer have done as well, for less?) comes in 0.2.</p>
     </div>
     <div class="pt-hero-figure" id="run">
       <div class="wk" aria-label="How a run proceeds, round by round">
@@ -217,25 +220,20 @@
     <div class="pt-section-head">
       <p class="pt-kicker">The Recorder</p>
       <h2 class="pt-display">Every run, replayable and auditable.</h2>
-      <p class="pt-lede">The walkthrough above is the procedure. The Recorder is a real run of it: one lane per actor on a time axis, every prompt and reply verbatim, each row's history, and the scorecard. One self-contained <code>record.html</code> per run, live while it runs and frozen once it ends.</p>
+      <p class="pt-lede">The walkthrough above is the procedure. The Recorder shows a real run of it: one lane per actor on a time axis, every prompt and reply verbatim, each row's history, and the scorecard. One self-contained <code>record.html</code> per run, live while it runs and frozen once it ends.</p>
     </div>
     <div>
-      <div class="rec" aria-label="Recorder mock">
-        <div class="rec-head">
-          <span class="rec-run">2026-12-14_case-a-L2</span>
-          <span style="font-size:13px;color:var(--muted)">case-a · variant L2</span>
-          <span class="rec-chip" style="border-color:var(--tool);color:var(--tool)">running</span>
-          <span class="rec-tot"><span>turns <b>9</b></span><span>wall <b>1 h 52</b></span><span>cost <b>$31.40</b> (~$6.10 est.)</span><span>your time <b>4 min</b></span></span>
-        </div>
-        <div class="rec-tabs" role="tablist">
-          <button role="tab" aria-selected="true" data-v="tl">Timeline</button>
-          <button role="tab" aria-selected="false" data-v="rec">Record</button>
-          <button role="tab" aria-selected="false" data-v="doc">Document</button>
-          <button role="tab" aria-selected="false" data-v="sc">Scorecard</button>
-        </div>
-        <div class="rec-body" id="recbody"></div>
-      </div>
-      <p class="mocknote">Design mock with sample data, drawn in HTML. Not a screenshot: the Recorder ships in 0.1 and this will be replaced by captures from real runs. Click the bars, tabs and table rows. Rust marks only faults and questions still waiting; this answered question has gone back to ink.</p>
+      <figure class="shot">
+        <img class="pt-light-only" src="assets/recorder-timeline-light.png" alt="Recorder Timeline: one lane per author, judge and checker, step columns from setup to handover, refused edits marked in rust" loading="lazy">
+        <img class="pt-dark-only" src="assets/recorder-timeline-dark.png" alt="Recorder Timeline: one lane per author, judge and checker, step columns from setup to handover, refused edits marked in rust" loading="lazy">
+        <figcaption><b>Timeline.</b> One lane per actor; each bar is one turn. Rust marks only faults: a failing check, a refused edit.</figcaption>
+      </figure>
+      <figure class="shot">
+        <img class="pt-light-only" src="assets/recorder-record-light.png" alt="Recorder Record: every turn listed by step on the left, the selected turn's prompt and reply verbatim on the right" loading="lazy">
+        <img class="pt-dark-only" src="assets/recorder-record-dark.png" alt="Recorder Record: every turn listed by step on the left, the selected turn's prompt and reply verbatim on the right" loading="lazy">
+        <figcaption><b>Record.</b> Every prompt and reply verbatim, with its hash, step tag and cost.</figcaption>
+      </figure>
+      <p class="mocknote">Captured from the Recorder of a real v0.1 run of the bundled example (<code>examples/case-mini</code>), driven by the fake spawner, so times and costs are zero.</p>
     </div>
   </div>
 </section>
@@ -315,62 +313,6 @@
 <script>
 {
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const T0=0,T1=122; // minutes
-const pct=m=>(m-T0)/(T1-T0)*100;
-const steps=[['draft',2,'step-01'],['relabel·rank',44,'step-02'],['base·check',68,'step-03'],['return',80,'step-04'],['handover',108,'step-05']];
-const lanes=[
- {n:'Facilitator',s:'code'},
- {n:'Author A',s:'claude-opus-5-5'},
- {n:'Author B',s:'gpt-5-codex'},
- {n:'Author C',s:'gemini-3-pro'},
- {n:'Judge',s:'grok-4 · check'},
- {n:'You',s:'rulings'}];
-const turns=[
- {l:1,a:2,b:38,id:'draft',c:'$9.80',p:'consensus L2 author-a draft\nTask: write the difference analysis from inputs/ using inputs/template.md.\nRead: inputs/brief.md, inputs/rubric.md, inputs/sources/\nWrite: private/author-a/draft.md\nDeadline: 10:00\nReply only "done draft" or your question.',r:'done draft'},
- {l:2,a:2,b:31,id:'draft',c:'~$3.20',p:'consensus L2 author-b draft\n…same task, same files…',r:'done draft'},
- {l:3,a:2,b:42,id:'draft',c:'~$2.90',p:'consensus L2 author-c draft\n…same task, same files…',r:'done draft'},
- {l:1,a:46,b:58,id:'rank',c:'$2.10',p:'consensus L2 author-a rank\nRank drafts A–C in shared/drafts/ against the rubric. Borda order, one line of reason each.',r:'done rank'},
- {l:2,a:46,b:55,id:'rank',c:'~$0.90',p:'consensus L2 author-b rank\n…',r:'done rank'},
- {l:3,a:46,b:57,id:'rank',c:'~$1.10',p:'consensus L2 author-c rank\n…',r:'done rank'},
- {l:4,a:70,b:79,id:'check',c:'$1.60',p:'For each locator below, does the cited text state the claim? Answer per row: yes / no / partly, quoting the line.',r:'D07 no · D12 partly · D19 no · 193 yes'},
- {l:1,a:81,b:94,id:'return',c:'$3.80',p:'consensus L2 author-a return\nThree claims in V0 are not supported by their cited lines (shared/check/V0-locators.md). Fix or remove each, once.',r:'Question: D19 cites a module that was renamed in the frozen sources. Keep the old name in brackets?',q:true},
- {l:1,a:98,b:107,id:'return',c:'$1.90',p:'Ruling: yes, keep the old name in brackets.',r:'done return',live:true}];
-const ticks=[[0,'setup'],[44,'relabel'],[59,'borda'],[68,'base · locators'],[95.5,'row diff']];
-let sel=7;
-function timeline(){
- let h='<div class="tl"><div class="tl-steps">'+steps.map(s=>`<div class="tl-step" style="left:${pct(s[1])}%">${esc(s[0])}<i>${s[2]}</i></div>`).join('')+'</div>';
- lanes.forEach((ln,i)=>{
-  h+=`<div class="tl-name">${esc(ln.n)}<small>${esc(ln.s)}</small></div><div class="tl-lane">`;
-  if(i===0)h+=ticks.map(t=>`<span class="tl-tick" style="left:${pct(t[0])}%"><em>${t[1]}</em></span>`).join('');
-  turns.forEach((t,k)=>{if(t.l===i)h+=`<div class="tl-bar${k===sel?' sel':''}${t.live?' live':''}" data-k="${k}" style="left:${pct(t.a)}%;width:${pct(t.b)-pct(t.a)}%"><span>${t.id}</span><span>${t.c}</span></div>`});
-  if(i===4)h+=`<span class="tl-fault" style="left:${pct(79.5)}%" title="check finding: 3 rows"></span>`;
-  if(i===5)h+=`<span class="tl-q" style="left:${pct(94)}%;width:${pct(98)-pct(94)}%">4 min</span>`;
-  h+='</div>';});
- h+='</div>';
- const t=turns[sel];
- h+=`<div class="rec-side"><div><h4>Prompt · ${esc(lanes[t.l].n)} · ${t.id}</h4><pre>${esc(t.p)}</pre></div><div><h4>Reply</h4><pre${t.q?' style="color:var(--fault)"':''}>${esc(t.r)}</pre></div><div class="rec-meta">${esc(lanes[t.l].s)} · ${t.b-t.a} min · ${t.c} · tag ${steps.filter(s=>s[1]<=t.a).pop()[2]}</div></div>`;
- return h;
-}
-function record(){
- return '<div class="rec-side" style="margin-top:0">'+['draft','rank','return'].map(st=>`<div style="grid-column:1/-1;border-left:0"><h4>${st}</h4>`+turns.filter(t=>t.id===st).map(t=>`<p style="margin:4px 0"><b>${esc(lanes[t.l].n)}</b> <span style="color:var(--faint);font-family:var(--mono);font-size:11px">${esc(lanes[t.l].s)} · ${t.c}</span><br><span style="font-family:var(--mono);font-size:11.5px">${esc(t.r)}</span></p>`).join('')+'</div>').join('')+'<div class="rec-meta">Every prompt and reply verbatim, with file name, hash and a copy button; replies of one step side by side; search across the run.</div></div>';
-}
-const rows=[['D07','Retry policy','Old: fixed 3 retries · New: exponential backoff, cap 30 s','inputs/sources/net/retry.py:41',1],['D12','Config format','Old: INI · New: TOML with schema check','inputs/sources/config/load.py:88-93',1],['D13','Logging','Both: structured JSON lines','inputs/sources/log/setup.py:17',0],['D19','Auth tokens','Old: none · New: rotating keys (was "KEYROT")','inputs/sources/auth/keys.py:120',1]];
-let rsel=3;
-function documentView(){
- let h='<div class="doc"><p class="mocknote" style="margin:0 0 8px">Version V0r · tag step-04 · rows changed at this version are marked</p><table><thead><tr><th>ID</th><th>Item</th><th>Difference</th><th>Locator</th></tr></thead><tbody>'+rows.map((r,i)=>`<tr data-r="${i}" class="${r[4]?'ch':''}${i===rsel?' sel':''}"><td>${r[0]}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td style="font-family:var(--mono);font-size:11px">${esc(r[3])}</td></tr>`).join('')+'</tbody></table>';
- const r=rows[rsel];
- h+=`<div class="hist"><b>${r[0]} history</b>, newest first<ol>`+(r[4]?`<li><b>step-04 return</b> · Author A, after your ruling: "rotating keys <ins>(was "KEYROT")</ins>"</li><li><b>step-03 check</b> · Judge: cited line does not state the claim <span style="color:var(--fault)">(finding)</span></li>`:'')+`<li><b>step-03 base</b> · from draft B (Author C), Borda winner 7 of 9 points</li></ol></div></div>`;
- return h;
-}
-function scorecard(){
- const m=[['Coverage','22 / 24','B1 avg 20 / 24'],['Claim support','196 / 196','V0 was 193 / 196'],['Known errors carried','1 / 6','B2: 6 / 6'],['Errors introduced','0 · 1 · 0','author · proposal · facilitator'],['Blind preference','2 – 1 vs B1','order-swapped, 3 vendors'],['Cost','$31.40 (~$6.10)','B1 avg $14.20']];
- return '<div class="score">'+m.map(x=>`<div><b>${x[0]}</b><span style="font-family:var(--mono)">${x[1]}</span><br><span>${x[2]}</span></div>`).join('')+'</div><p class="mocknote">Judge noise on this key version: 1 item. Counts and item numbers only; key text stays in the bench.</p>';
-}
-const body=document.getElementById('recbody');let view='tl';
-function render(){body.innerHTML=view==='tl'?timeline():view==='rec'?record():view==='doc'?documentView():scorecard();}
-document.querySelectorAll('.rec-tabs button').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.v;document.querySelectorAll('.rec-tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));render();}));
-body.addEventListener('click',e=>{const b=e.target.closest('.tl-bar');if(b){sel=+b.dataset.k;render();}const r=e.target.closest('tr[data-r]');if(r){rsel=+r.dataset.r;render();}});
-render();
 
 const ACT=[['A','Author A','Claude'],['B','Author B','Codex'],['C','Author C','Gemini'],['J','Judge','Grok'],['O','Outside checker','Mistral'],['F','Facilitator','code'],['Y','You','owner']];
 const ROWS={D1:'Install command',D2:'Default timeout',D3:'Retry policy',D4:'Config format',D5:'Python versions',D6:'Cache eviction'};
@@ -445,11 +387,11 @@ document.getElementById('layerlist').innerHTML=L.map(x=>`<div class="layer${x[3]
 const S=[['Coverage','Required key items present / required. A fresh judge quotes the passage; code verifies the quote.'],['Claim support','Locators that state their claim / locators checked. Code opens each; a judge reads.'],['Known errors carried','Key errors still in the output.'],['Errors introduced','New wrong or unsupported statements, by origin: author, adopted proposal, facilitator.'],['Blind preference','Rubric and overall vs the named baseline. 3 judges, 3 vendors, both orders.'],['Open items','Left for you to decide.'],['Cost','USD from PowerSpawn; estimated from turn time where the CLI reports none, shown with ~.'],['Duration · your time','Wall time first spawn to handover; minutes between questions and your rulings.'],['Turns · size · planted defects','Added: always known, exposes padding, tests the checkers.']];
 document.getElementById('scorelist').innerHTML=S.map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
 const REL=[
- ['0.1','Run and record','A B1 run from one command (<code>pcons run B1-claude</code>), the run folder kit, the ledger, and the Recorder with Timeline and Record. Built first against a fake spawner so CI is green without CLI logins.','A real B1 run on the bench case finishes without you, and its record.html opens offline showing every turn, prompt and reply.'],
- ['0.2','Bench and the first answer','Case freeze, answer key draft and approval, scoring with judge noise, compare and decide, <code>log.md</code>, canary scan. Recorder gains Document and Scorecard. The Pages site gets real screenshots.','B0 ×3, B1 ×3 and B2 are in log.md on one key version, with a one-page answer to the first question.'],
- ['0.3','Layers L1 and L2','Drafts, relabel, Borda, base, locator check, return; runs extend runs; every tagged version scored.','L1 and L2 each have a scorecard and a keep/drop line in log.md.'],
- ['0.4','Layers L3 and L4','Your <code>apply_cells</code> and <code>check_doc</code> ported with their tests; proposals, ballot, outside check, repair; planted-defect fixture; <code>terminate_agent</code> in PowerSpawn. Full row-by-row audit trail.','L3 and L4 each have a scorecard and a keep/drop line, and log.md states where the procedure ends.'],
- ['0.5','The loop','Second case (a table-heavy list), promotion into the procedure\'s change record, real runs fed into the bench, MCP server for a coordinator agent.','One kept change has been promoted after holding on the second case.']];
+ ['0.1','Run and record (released)','The whole procedure as code: setup, drafts, relabel and Borda rank, source check and return, proposals, ballot with word-for-word apply and document checks, outside check, repair, closing poll, handover. Crash resume from the ledger, preflight of every provider through PowerSpawn, a fake spawner for CI, and the Recorder with Timeline, Record, Document and Scorecard.','A run of the example finishes from one command and its record.html opens offline showing every turn, prompt and reply.'],
+ ['0.2','Bench and the first answer','Baselines B0 and B1 (one author), case freeze, answer key draft and approval, scoring with judge noise, compare and decide, <code>log.md</code>, canary scan.','B0 ×3, B1 ×3 and a full run are in log.md on one key version, with a one-page answer to the first question.'],
+ ['0.3','Measure the layers','Every tagged version scored; runs extend runs; a keep or drop line for each layer.','L1 to L4 each have a scorecard and a keep/drop line, and log.md states where the procedure ends.'],
+ ['0.4','Control','<code>terminate_agent</code> in PowerSpawn and <code>pcons stop</code>; rulings from the Recorder; planted-defect fixture.','A run can be stopped cleanly and every planted defect is caught or reported.'],
+ ['0.5','The loop','Second case, promotion of kept changes, real runs fed into the bench, MCP server for a coordinator agent.','One kept change has been promoted after holding on the second case.']];
 document.getElementById('rellist').innerHTML=REL.map(x=>`<div><b>${x[0]}</b><div><h3>${x[1]}</h3><p>${x[2]}</p></div><div><em>Done when</em><p>${x[3]}</p></div></div>`).join('');
 }
 </script>

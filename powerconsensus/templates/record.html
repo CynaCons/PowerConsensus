@@ -1,0 +1,1146 @@
+<!doctype html>
+<html lang="en" data-tool="consensus">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PowerConsensus record</title>
+<style>
+@font-face{font-family:'Recursive';font-style:oblique 0deg 15deg;font-weight:300 1000;font-display:swap;src:url(data:font/woff2;base64,@@FONT_RECURSIVE@@) format('woff2');}
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(data:font/woff2;base64,@@FONT_INTER@@) format('woff2');}
+
+/* Power tools family tokens (site/family/power.css), tool hue: consensus olive */
+:root{
+  --ground:#f6f8f7; --paper:#ffffff; --band:#eef1f0; --rule:#c3cbc9; --rule-soft:#dde3e1;
+  --ink:#14181a; --muted:#5c6467; --faint:#7f888b; --fault:#b4552d; --tool:#62700f;
+  --code-bg:#14181a; --code-ink:#e8ecea;
+  --l0:#62700f; --l1:#2563eb; --l2:#6a4bd6; --l3:#0b7a83; --l4:#2e7d4f; --l5:#4b5a6a; --lj:#5c6467;
+  --mix:16%; --edge:68%;
+  --display:'Recursive','Inter',system-ui,sans-serif;
+  --body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'Recursive',ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace;
+  --code:'MONO' 1,'CASL' 0,'wght' 440,'slnt' 0,'CRSV' 0;
+  --code-bold:'MONO' 1,'CASL' 0,'wght' 620,'slnt' 0,'CRSV' 0;
+  color-scheme:light;
+}
+:root[data-eff='dark']{
+  --ground:#0f1214; --paper:#171c1e; --band:#1f2629; --rule:#364144; --rule-soft:#283134;
+  --ink:#e8eceb; --muted:#a3acae; --faint:#7c8689; --fault:#e08a63; --tool:#b8c95a;
+  --code-bg:#0b0e0f; --code-ink:#dfe6e4;
+  --l0:#b8c95a; --l1:#77a3ff; --l2:#a993ff; --l3:#4fc6cf; --l4:#62c48f; --l5:#9db0c3; --lj:#a3acae;
+  --mix:22%; --edge:62%;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{background:var(--ground)}
+body{margin:0;background:var(--ground);color:var(--ink);font:14px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+.mono{font-family:var(--mono);font-variation-settings:var(--code)}
+.mono,.df,table.rows td.id,.pane pre{font-feature-settings:'zero' 1,'ss10' 1}
+:focus-visible{outline:2px solid var(--tool);outline-offset:2px;border-radius:4px}
+.sr{position:absolute;left:-9999px}
+
+#app{max-width:1760px;margin:0 auto;min-width:0}
+.top{background:var(--band);border-top:4px solid var(--tool);border-bottom:1px solid var(--rule);padding:12px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}
+.run{font-family:var(--mono);font-variation-settings:var(--code-bold);font-size:17px;letter-spacing:-.01em;overflow-wrap:anywhere}
+.case{color:var(--muted);font-family:var(--mono);font-variation-settings:var(--code);font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--tool);color:var(--tool);border-radius:999px;padding:1px 12px;font-family:var(--mono);font-variation-settings:var(--code);font-size:13px;white-space:nowrap}
+.chip.wait,.chip.fault{border-color:var(--fault);color:var(--fault)}
+.chip.done{border-color:var(--rule);color:var(--ink)}
+.chip i{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+.chip.run i{animation:pulse 1.6s ease-in-out infinite}
+.totals{margin-left:auto;display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline;font-family:var(--mono);font-variation-settings:var(--code);font-size:13px;color:var(--muted)}
+.totals b{color:var(--ink);font-variation-settings:var(--code-bold);margin-left:4px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:7px;overflow:hidden;background:var(--paper)}
+.seg button{border:0;background:transparent;padding:3px 11px;cursor:pointer;font-size:12.5px;color:var(--muted)}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+
+.tabs{display:flex;gap:4px;padding:0 24px;border-bottom:1px solid var(--rule);background:var(--paper)}
+.tab{border:0;background:transparent;padding:12px 16px 10px;cursor:pointer;color:var(--muted);font-size:15px;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected=true]{color:var(--ink);font-weight:600;border-bottom-color:var(--tool)}
+main{padding:18px 24px 40px;min-width:0}
+
+.frame{border:1px solid var(--rule);border-radius:10px;background:var(--paper);min-width:0;box-shadow:0 1px 0 rgba(20,24,26,.04)}
+.fh{display:flex;align-items:center;gap:12px;padding:8px 16px;border-bottom:1px solid var(--rule);flex-wrap:wrap;min-height:44px}
+.fh h2{margin:0;font-size:14px;font-weight:650;letter-spacing:.01em}
+.badge{font-family:var(--mono);font-variation-settings:var(--code);font-size:12px;color:var(--muted);border:1px solid var(--rule);border-radius:999px;padding:0 10px;white-space:nowrap}
+.fh .sp{flex:1}
+.btn{border:1px solid var(--rule);background:var(--paper);border-radius:7px;padding:3px 12px;cursor:pointer;font-size:12.5px}
+.btn:hover{border-color:var(--ink)}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.cp{font-size:11.5px;padding:1px 9px}
+.muted{color:var(--muted)} .faint{color:var(--faint)}
+a.link,.lk{color:var(--tool);cursor:pointer;text-decoration:underline;text-underline-offset:2px;background:none;border:0;padding:0;font-family:var(--mono);font-variation-settings:var(--code);font-size:12.5px}
+.empty{padding:36px 20px;color:var(--muted);text-align:center}
+
+/* ---- timeline ---- */
+.tlwrap{display:flex;min-width:0;align-items:stretch}
+.tlscroll{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;position:relative}
+.tlin{position:relative}
+.tlhead{position:relative;height:70px;border-bottom:1px solid var(--rule)}
+.step{position:absolute;top:0;bottom:0;border-left:1px dashed var(--rule);pointer-events:none}
+.stepbg{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--band) 55%,transparent);border-left:1px dashed var(--rule)}
+.stepbg:nth-child(even){background:transparent}
+.sh{position:absolute;top:8px;padding-left:9px;font-family:var(--mono);font-variation-settings:var(--code);cursor:pointer;background:none;border:0;text-align:left;border-left:1px dashed var(--rule);height:56px;overflow:hidden}
+.sh:hover .sn{text-decoration:underline}
+.sn{display:block;font-size:13px;color:var(--tool);font-variation-settings:var(--code-bold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw{display:block;font-size:11px;color:var(--faint)}
+.lane{position:relative;border-bottom:1px solid var(--rule-soft)}
+.lane:last-child{border-bottom:0}
+.lab{position:sticky;left:0;z-index:6;width:150px;height:100%;padding:10px 10px 0 16px;background:var(--paper);border-right:1px solid var(--rule-soft)}
+.lab b{display:block;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lab span{display:block;font-family:var(--mono);font-variation-settings:var(--code);font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lab i{display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--lc);margin-right:6px}
+.bar{position:absolute;height:36px;border-radius:6px;border:1.5px solid color-mix(in srgb,var(--lc) var(--edge),var(--paper));background:color-mix(in srgb,var(--lc) var(--mix),var(--paper));display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 9px;cursor:pointer;font-family:var(--mono);font-variation-settings:var(--code);font-size:12.5px;color:var(--ink);overflow:hidden;white-space:nowrap;text-align:left;z-index:2}
+.bar:hover{border-color:var(--lc)}
+.bar.sel{outline:2.5px solid var(--ink);outline-offset:1px;z-index:4;overflow:visible}
+.bar.err{border-color:var(--fault);border-style:dashed}
+.bar .n{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bar .n em{font-style:normal;color:var(--muted);margin-left:6px}
+.bar .c{color:var(--muted);flex:none}
+.bar.live::after{content:'';position:absolute;right:0;top:0;bottom:0;width:4px;background:var(--lc);animation:pulse 1.3s ease-in-out infinite}
+.tick{position:absolute;width:12px;height:28px;border-radius:3px;background:var(--ink);z-index:2}
+.tick.u{background:var(--muted);width:9px}
+.tl{position:absolute;font-family:var(--mono);font-variation-settings:var(--code);font-size:11.5px;color:var(--muted);white-space:nowrap;z-index:3;cursor:default}
+.mk{position:absolute;width:15px;height:15px;background:var(--fault);transform:rotate(45deg);z-index:5;border-radius:2px;cursor:pointer;border:0;padding:0}
+.mkl{position:absolute;font-family:var(--mono);font-variation-settings:var(--code);font-size:11.5px;color:var(--fault);white-space:nowrap;z-index:3}
+.you{position:absolute;height:30px;border-radius:6px;border:1.5px solid var(--ink);background:repeating-linear-gradient(135deg,transparent 0 5px,color-mix(in srgb,var(--ink) 18%,transparent) 5px 9px),var(--paper);display:flex;align-items:center;padding:0 9px;font-family:var(--mono);font-variation-settings:var(--code);font-size:12px;white-space:nowrap;z-index:2}
+.you.open{border-color:var(--fault);color:var(--fault);background:repeating-linear-gradient(135deg,transparent 0 5px,color-mix(in srgb,var(--fault) 22%,transparent) 5px 9px),var(--paper)}
+.you span{background:var(--paper);padding:0 5px;border-radius:3px}
+.brk{position:absolute;top:0;bottom:0;width:24px;background:repeating-linear-gradient(90deg,var(--rule-soft) 0 1px,transparent 1px 6px);z-index:1;display:flex;align-items:center;justify-content:center}
+.brk span{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--mono);font-variation-settings:var(--code);font-size:11px;color:var(--faint);background:var(--paper);padding:6px 1px;white-space:nowrap}
+.side{width:410px;flex:none;border-left:1px solid var(--rule);background:var(--paper);padding:14px 16px 18px;max-height:760px;overflow:auto;min-width:0}
+.side h3{margin:0 0 2px;font-size:15px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12.5px;margin:10px 0 12px}
+.kv dt{color:var(--muted)} .kv dd{margin:0;font-family:var(--mono);font-variation-settings:var(--code);overflow-wrap:anywhere}
+.pane{border:1px solid var(--rule);border-radius:8px;background:var(--code-bg);color:var(--code-ink);margin:8px 0;min-width:0}
+.pane .ph{display:flex;align-items:center;gap:8px;padding:5px 10px;border-bottom:1px solid color-mix(in srgb,var(--code-ink) 18%,transparent);font-family:var(--mono);font-variation-settings:var(--code);font-size:11.5px;color:color-mix(in srgb,var(--code-ink) 70%,transparent);flex-wrap:wrap}
+.pane .ph b{color:var(--code-ink);font-variation-settings:var(--code-bold)}
+.pane .ph .sp{flex:1}
+.pane .ph span[title]{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;max-width:11em}
+.pane .ph .cp{background:transparent;color:var(--code-ink);border-color:color-mix(in srgb,var(--code-ink) 35%,transparent)}
+.pane pre{margin:0;padding:10px 12px;font-family:var(--mono);font-variation-settings:var(--code);font-size:12.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto}
+.pane.big pre{max-height:none}
+.pane mark{background:#e6d36a;color:#14181a;border-radius:2px}
+.pane.rendered{background:var(--paper);color:var(--ink)}
+.pane.rendered .ph{color:var(--muted);border-bottom-color:var(--rule)}
+.pane.rendered .ph b{color:var(--ink)}
+.pane.rendered .ph .cp{color:var(--ink);border-color:var(--rule)}
+.mdr{padding:8px 14px 12px;font-size:13.5px;overflow:auto;max-height:520px;overflow-wrap:anywhere}
+.pane.big .mdr{max-height:none}
+.mdr h1,.mdr h2,.mdr h3,.mdr h4{margin:.9em 0 .3em;font-size:1.05em}
+.mdr h1{font-size:1.25em}
+.mdr p{margin:.45em 0} .mdr ul,.mdr ol{margin:.4em 0;padding-left:1.4em}
+.mdr code{font-family:var(--mono);font-variation-settings:var(--code);background:var(--band);padding:0 4px;border-radius:3px;font-size:.92em}
+.mdr pre{background:var(--code-bg);color:var(--code-ink);padding:8px 10px;border-radius:6px;white-space:pre-wrap;font-family:var(--mono);font-variation-settings:var(--code);font-size:12.5px;max-height:none}
+.mdr table{border-collapse:collapse;margin:.5em 0;font-size:12.5px}
+.mdr th,.mdr td{border:1px solid var(--rule);padding:3px 8px;text-align:left}
+.mdr th{background:var(--band)}
+
+/* ---- record ---- */
+.rec{display:grid;grid-template-columns:310px minmax(0,1fr);min-width:0}
+.rl{border-right:1px solid var(--rule);padding:10px 0 14px;min-width:0;max-height:calc(100vh - 150px);overflow:auto;position:sticky;top:0;align-self:start}
+.srch{margin:0 12px 8px;display:block;width:calc(100% - 24px);padding:6px 10px;border:1px solid var(--rule);border-radius:7px;background:var(--paper)}
+.sg{padding:6px 12px 2px;display:flex;gap:8px;align-items:baseline;border:0;background:none;width:100%;text-align:left;cursor:pointer}
+.sg .sn{font-size:12.5px}
+.sg:hover .sn{text-decoration:underline}
+.ti{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;text-align:left;padding:5px 12px 5px 22px;cursor:pointer;border-left:3px solid transparent;font-size:13px;min-width:0}
+.ti:hover{background:var(--band)}
+.ti[aria-current=true]{background:var(--band);border-left-color:var(--tool);font-weight:600}
+.ti i{width:9px;height:9px;border-radius:2px;background:var(--lc);flex:none}
+.ti .a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.ti .m{margin-left:auto;font-family:var(--mono);font-variation-settings:var(--code);font-size:11.5px;color:var(--muted);flex:none;padding-left:6px}
+.ti .sn2{display:block;font-size:11.5px;color:var(--muted);font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rr{padding:12px 16px 20px;min-width:0}
+.rr .hd{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.rr .hd h3{margin:0;font-size:15px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.cols{display:grid;gap:12px;grid-auto-flow:column;grid-auto-columns:minmax(260px,1fr);overflow-x:auto}
+.errline{color:var(--fault);font-family:var(--mono);font-variation-settings:var(--code);font-size:12.5px;margin:4px 0}
+
+/* ---- document ---- */
+.docbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 16px;border-bottom:1px solid var(--rule-soft)}
+.vb{border:1px solid var(--rule);background:var(--paper);border-radius:7px;padding:3px 10px;cursor:pointer;font-family:var(--mono);font-variation-settings:var(--code);font-size:12.5px}
+.vb[aria-pressed=true]{background:var(--tool);border-color:var(--tool);color:var(--paper)}
+.vb small{opacity:.75;margin-left:5px}
+.docg{display:grid;grid-template-columns:minmax(0,1fr) 420px;min-width:0}
+.docg.noside{grid-template-columns:minmax(0,1fr)}
+.dt{padding:6px 16px 20px;min-width:0}
+.dt h3{margin:16px 0 6px;font-size:14px}
+table.rows{border-collapse:collapse;width:100%;table-layout:auto;font-size:13px}
+table.rows th{background:var(--band);text-align:left;font-weight:600;padding:5px 10px;border-bottom:1px solid var(--rule);font-size:12px;color:var(--muted)}
+table.rows td{padding:5px 10px;border-bottom:1px solid var(--rule-soft);vertical-align:top;overflow-wrap:anywhere}
+table.rows td.g,table.rows th.g{width:54px;padding:5px 4px 5px 10px}
+table.rows td.id{font-family:var(--mono);font-variation-settings:var(--code);white-space:nowrap}
+table.rows tr.r{cursor:pointer}
+table.rows tr.r:hover td{background:var(--band)}
+table.rows tr.sel td{background:color-mix(in srgb,var(--tool) 12%,var(--paper))}
+table.rows tr.ch td.g{border-left:4px solid var(--tool)}
+.gm{display:inline-block;min-width:20px;text-align:center;border-radius:4px;background:var(--tool);color:var(--paper);font-family:var(--mono);font-variation-settings:var(--code-bold);font-size:11.5px;padding:0 4px}
+.ghost td{color:var(--faint);text-decoration:line-through}
+.side.doc{width:auto;max-height:none;border-left:1px solid var(--rule)}
+.hist{border-top:1px solid var(--rule-soft);padding:12px 0 6px}
+.hist:first-of-type{border-top:0}
+.hist .hh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.df{font-family:var(--mono);font-variation-settings:var(--code);font-size:12.5px;background:var(--band);border-radius:6px;padding:6px 9px;margin:6px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+.df .d{margin-right:4px;text-decoration:line-through;color:var(--muted);background:color-mix(in srgb,var(--muted) 20%,transparent);border-radius:2px}
+.df .i{font-variation-settings:var(--code-bold);background:color-mix(in srgb,var(--tool) 24%,transparent);border-radius:2px}
+.cz{margin:6px 0 0;padding:0;list-style:none;font-size:12.5px}
+.cz li{margin:4px 0;padding-left:10px;border-left:2px solid var(--rule)}
+.cz .why{color:var(--muted)}
+.fnd{border-left-color:var(--fault)!important}
+.vt{display:inline-block;border:1px solid var(--rule);border-radius:999px;padding:0 8px;font-family:var(--mono);font-variation-settings:var(--code);font-size:11.5px;margin:1px 3px 1px 0}
+
+/* ---- scorecard ---- */
+.sc{align-items:start;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.sc .frame.wide{grid-column:1/-1}
+table.t{border-collapse:collapse;width:100%;font-size:13px}
+table.t th{text-align:left;font-weight:600;font-size:12px;color:var(--muted);padding:6px 12px;border-bottom:1px solid var(--rule);background:var(--band)}
+table.t td{padding:5px 12px;border-bottom:1px solid var(--rule-soft);vertical-align:middle;overflow-wrap:anywhere}
+table.t td.n,table.t th.n{text-align:right;font-family:var(--mono);font-variation-settings:var(--code);white-space:nowrap}
+.mb{display:inline-block;height:8px;background:var(--lc,var(--tool));border-radius:2px;vertical-align:middle;margin-right:6px;min-width:1px;opacity:.85}
+.note{padding:10px 16px;color:var(--muted);font-size:13px}
+.pad{padding:10px 16px 14px}
+.ans{white-space:pre-wrap;font-family:var(--mono);font-variation-settings:var(--code);font-size:12.5px;background:var(--band);border-radius:6px;padding:8px 10px;margin:4px 0 10px;overflow-wrap:anywhere}
+.logw{max-height:420px;overflow:auto}
+.logw td{white-space:nowrap}.logw td:last-child{white-space:normal;min-width:260px}
+.gen{color:var(--muted);font-style:italic}
+
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.bar.live::after,.chip.run i{animation:none}}
+@media (max-width:1100px){
+  .side{width:330px}
+  .rec{grid-template-columns:250px minmax(0,1fr)}
+  .docg{grid-template-columns:minmax(0,1fr) 340px}
+  .top .seg{order:2;margin-left:auto}
+  .totals{margin-left:0;width:100%;order:3}
+  main{padding:14px 14px 30px}
+  .top,.tabs{padding-left:14px;padding-right:14px}
+}
+@media (max-width:820px){
+  .two{grid-template-columns:minmax(0,1fr)}
+  .sc{grid-template-columns:minmax(0,1fr)}
+  .docg{grid-template-columns:minmax(0,1fr)}
+  .rec{grid-template-columns:minmax(0,1fr)}
+  .rl{position:static;max-height:300px;border-right:0;border-bottom:1px solid var(--rule)}
+  .tlwrap{flex-direction:column}.side{width:auto;border-left:0;border-top:1px solid var(--rule)}
+}
+#err{display:none;background:var(--fault);color:#fff;padding:10px 16px;font-family:var(--mono);font-size:12.5px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div id="err"></div>
+<div id="app"></div>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>
+'use strict';
+window.addEventListener('error', function (e) {
+  var b = document.getElementById('err'); b.style.display = 'block';
+  b.textContent += (e.message || e.error) + ' @' + (e.lineno || '') + '\n';
+});
+(function () {
+var D;
+try { D = JSON.parse(document.getElementById('data').textContent); } catch (e) { D = {events: [], files: {}}; throw e; }
+D.events = (D.events || []).filter(function (e) { return e && typeof e === 'object'; });
+D.files = D.files || {}; D.docs = D.docs || {};
+
+/* ---------- small helpers ---------- */
+function h(tag, attrs) {
+  var el = document.createElement(tag);
+  if (attrs) for (var k in attrs) {
+    var v = attrs[k]; if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'style') el.setAttribute('style', v);
+    else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (var i = 2; i < arguments.length; i++) add(el, arguments[i]);
+  return el;
+}
+function add(el, c) {
+  if (c == null || c === false) return;
+  if (Array.isArray(c)) { c.forEach(function (x) { add(el, x); }); return; }
+  el.appendChild(c.nodeType ? c : document.createTextNode(String(c)));
+}
+function $(s, el) { return (el || document).querySelector(s); }
+function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); return el; }
+function fmtDur(s) {
+  s = Math.max(0, Math.round(s));
+  if (s < 60) return s + ' s';
+  var m = Math.floor(s / 60), r = s % 60;
+  if (m < 10) return m + ' min' + (r ? ' ' + r + ' s' : '');
+  if (m < 60) return m + ' min';
+  var hh = Math.floor(m / 60), mm = m % 60;
+  return hh + ' h' + (mm ? ' ' + mm + ' min' : '');
+}
+function fmtMoney(v, est) { return (est ? '~' : '') + '$' + v.toFixed(2); }
+function median(a) { if (!a.length) return 0; a = a.slice().sort(function (x, y) { return x - y; }); var m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; }
+function base(p) { return String(p || '').split('/').pop(); }
+function trunc(s, n) { s = String(s); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
+
+/* ---------- state in the URL hash ---------- */
+function parseHash() {
+  var o = {}; var s = location.hash.replace(/^#/, '');
+  s.split('&').forEach(function (p) { if (!p) return; var i = p.indexOf('='); var k = i < 0 ? p : p.slice(0, i); var v = i < 0 ? '1' : p.slice(i + 1); try { o[k] = decodeURIComponent(v); } catch (e) { o[k] = v; } });
+  return o;
+}
+var S = parseHash();
+if (['timeline', 'record', 'document', 'scorecard'].indexOf(S.view) < 0) S.view = 'timeline';
+function writeHash() {
+  var parts = [];
+  ['view', 'turn', 'p', 'step', 'cmp', 'md', 'q', 'v', 'row', 'ids', 'chg', 'fit', 'idle', 'x', 'scroll', 'theme', 'all'].forEach(function (k) {
+    if (S[k] != null && S[k] !== '' && S[k] !== '0') parts.push(k + '=' + encodeURIComponent(S[k]));
+  });
+  try { history.replaceState(null, '', '#' + parts.join('&')); } catch (e) { location.hash = parts.join('&'); }
+}
+
+/* ---------- model ---------- */
+var EV = D.events.slice().sort(function (a, b) { return (a.seq || 0) - (b.seq || 0); });
+var ts = EV.map(function (e) { return Date.parse(e.t); }).filter(function (x) { return !isNaN(x); });
+var T0 = ts.length ? Math.min.apply(null, ts) : Date.now();
+var lastS = 0;
+EV.forEach(function (e) {
+  var p = Date.parse(e.t);
+  e.s = isNaN(p) ? lastS : (p - T0) / 1000;
+  if (e.s > lastS) lastS = e.s;
+});
+var bySeq = {}; EV.forEach(function (e) { bySeq[e.seq] = e; });
+var endEv = null; EV.forEach(function (e) { if (e.kind === 'run.end') endEv = e; });
+var startEv = null; EV.forEach(function (e) { if (!startEv && e.kind === 'run.start') startEv = e; });
+var RUNNING = !endEv && D.live !== false;
+var NOW = lastS;
+if (RUNNING) { var wall = (Date.now() - T0) / 1000; NOW = Math.max(lastS, Math.min(wall, lastS + 6 * 3600)); }
+
+var turns = [], turnBySeq = {};
+EV.forEach(function (e) {
+  if (e.kind !== 'turn.start') return;
+  var t = {id: e.seq, actor: e.actor || 'unknown', step: e.step || '', label: e.label || e.step || '', role: e.role, s0: e.s, start: e, end: null,
+    attempt: e.attempt, model: e.model_requested || ''};
+  turns.push(t); turnBySeq[e.seq] = t;
+});
+EV.forEach(function (e) {
+  if (e.kind !== 'turn.end') return;
+  var t = turnBySeq[e.cause];
+  if (!t) {
+    t = {id: e.seq, actor: e.actor || 'unknown', step: e.step || '', label: e.label || e.step || '', role: e.role, s0: Math.max(0, e.s - (e.duration_s || 0)), start: null, end: null, attempt: e.attempt, model: ''};
+    turns.push(t); turnBySeq[e.seq] = t;
+  }
+  t.end = e;
+});
+turns.forEach(function (t) {
+  t.running = !t.end && RUNNING;
+  if (t.end) t.dur = t.end.duration_s > 0 ? +t.end.duration_s : Math.max(0, t.end.s - t.s0);
+  else t.dur = Math.max(0, NOW - t.s0);
+  t.s1 = t.s0 + t.dur;
+  t.ok = t.end ? t.end.ok !== false : null;
+  t.cost = t.end && typeof t.end.cost_usd === 'number' ? t.end.cost_usd : null;
+  t.model = (t.end && t.end.model_reported) || t.model || '';
+  t.promptFile = (t.start && t.start.prompt_file) || null;
+  t.replyFile = (t.end && t.end.reply_file) || null;
+  t.eseq = t.end ? t.end.seq : null;
+});
+var perMin = [];
+turns.forEach(function (t) { if (t.cost > 0 && t.dur > 0) perMin.push(t.cost / (t.dur / 60)); });
+var MEDPM = perMin.length ? median(perMin) : ((D.scorecard && D.scorecard.median_usd_per_min) || 0);
+turns.forEach(function (t) { t.est = t.cost == null && t.end != null; t.cost2 = t.cost != null ? t.cost : (t.est ? t.dur / 60 * MEDPM : 0); });
+var turnOrder = turns.slice().sort(function (a, b) { return a.s0 - b.s0 || a.id - b.id; });
+function turnOfEvent(seq) { return turnBySeq[seq] || turns.filter(function (t) { return t.eseq === seq; })[0] || null; }
+
+/* steps */
+var steps = [], stepIdx = {};
+function stepOf(name) {
+  if (!(name in stepIdx)) { stepIdx[name] = steps.length; steps.push({name: name, tag: '', start: null, items: [], turns: []}); }
+  return steps[stepIdx[name]];
+}
+EV.forEach(function (e) {
+  if (e.step == null || e.kind === 'run.end') return;
+  var st = stepOf(e.step);
+  if (e.kind === 'step.start') st.start = e.s;
+  if (e.kind === 'step.end') { if (e.tag) st.tag = e.tag; st.endS = e.s; st.skipped = e.skipped; }
+});
+turns.forEach(function (t) { stepOf(t.step).turns.push(t); });
+
+/* questions / rulings (your time) */
+var asks = [], pendQ = [];
+EV.forEach(function (e) {
+  if (e.kind === 'question') { var a = {q: e, r: null, actor: e.actor, s0: e.s, step: e.step}; asks.push(a); pendQ.push(a); }
+  else if (e.kind === 'ruling') {
+    var a = null;
+    for (var i = 0; i < pendQ.length; i++) if (pendQ[i].q.seq === e.cause) { a = pendQ[i]; break; }
+    if (!a) a = pendQ[0];
+    if (a) { a.r = e; pendQ.splice(pendQ.indexOf(a), 1); }
+  }
+});
+asks.forEach(function (a) { a.open = !a.r; a.s1 = a.r ? a.r.s : NOW; a.dur = a.r && typeof a.r.minutes === 'number' ? a.r.minutes * 60 : a.s1 - a.s0; });
+var waiting = asks.some(function (a) { return a.open; });
+var yourTime = asks.reduce(function (x, a) { return x + a.dur; }, 0);
+
+var reported = 0, estimated = 0, anyEst = false;
+turns.forEach(function (t) { if (t.cost != null) reported += t.cost; else if (t.est) { estimated += t.cost2; anyEst = true; } });
+var wallS = endEv && typeof endEv.wall_s === 'number' ? endEv.wall_s : (RUNNING ? NOW : lastS);
+var stateKey = RUNNING ? (waiting ? 'wait' : 'run') : (endEv && endEv.state && endEv.state !== 'done' ? 'fault' : 'done');
+var runName = D.run || (startEv && startEv.run) || (EV[0] && EV[0].run) || 'run';
+var faults = EV.filter(function (e) { return e.kind === 'fault'; });
+
+/* lanes */
+var lanes = [{id: 'facilitator', name: 'Facilitator', sub: 'code', color: null}];
+var laneIdx = {facilitator: 0};
+var palette = ['var(--l0)', 'var(--l1)', 'var(--l2)', 'var(--l3)', 'var(--l4)', 'var(--l5)'];
+var roleOf = {}, modelOf = {}, labelOf = {};
+turns.forEach(function (t) { if (!(t.actor in roleOf)) roleOf[t.actor] = t.role || 'author'; if (t.model) modelOf[t.actor] = t.model; labelOf[t.actor] = t.label; });
+function isAuthor(a) { var r = roleOf[a]; return r === 'author' || (!r && !/^(judge|checker)/.test(a)); }
+var order = [];
+turns.slice().sort(function (a, b) { return a.id - b.id; }).forEach(function (t) { if (order.indexOf(t.actor) < 0) order.push(t.actor); });
+var ai = 0;
+order.filter(isAuthor).forEach(function (a) { laneIdx[a] = lanes.length; lanes.push({id: a, name: a, sub: modelOf[a] || '', color: palette[ai++ % palette.length]}); });
+order.filter(function (a) { return !isAuthor(a); }).forEach(function (a) { laneIdx[a] = lanes.length; lanes.push({id: a, name: a, sub: (modelOf[a] || '') + (modelOf[a] ? ' · ' : '') + (roleOf[a] || ''), color: 'var(--lj)'}); });
+function laneOf(actor) {
+  if (!(actor in laneIdx)) { laneIdx[actor] = lanes.length; lanes.push({id: actor, name: actor, sub: '', color: 'var(--lj)'}); }
+  return laneIdx[actor];
+}
+EV.forEach(function (e) { if ((e.kind === 'fault' || e.kind === 'refuse') && e.actor) laneOf(e.actor); });
+lanes.push({id: '@you', name: 'You', sub: 'rulings', color: null});
+var YOU = lanes.length - 1;
+function laneColor(actor) { var i = laneIdx[actor]; return i != null && lanes[i].color ? lanes[i].color : 'var(--lj)'; }
+
+/* ---------- theme ---------- */
+var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+function applyTheme() {
+  var t = S.theme; if (t !== 'light' && t !== 'dark') { try { t = localStorage.getItem('pcons-theme') || 'auto'; } catch (e) { t = 'auto'; } }
+  var eff = t === 'dark' || (t === 'auto' && mq && mq.matches) ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-eff', eff);
+  return t;
+}
+function setTheme(t) { S.theme = t === 'auto' ? '' : t; try { localStorage.setItem('pcons-theme', t); } catch (e) {} writeHash(); renderAll(); }
+if (mq && mq.addEventListener) mq.addEventListener('change', function () { applyTheme(); });
+
+/* ---------- files ---------- */
+function fileText(p) { var f = p ? D.files[p] : null; return f && typeof f.text === 'string' ? f.text : null; }
+function fileInfo(p) { return p ? D.files[p] || null : null; }
+
+/* ---------- markdown (small) ---------- */
+function inline(text) {
+  var f = document.createDocumentFragment(); var re = /(`[^`]+`)|(\*\*[^*]+\*\*)|(\*[^*\s][^*]*\*)/g; var last = 0, m;
+  while ((m = re.exec(text))) {
+    if (m.index > last) f.appendChild(document.createTextNode(text.slice(last, m.index)));
+    var s = m[0];
+    if (m[1]) f.appendChild(h('code', null, s.slice(1, -1)));
+    else if (m[2]) f.appendChild(h('strong', null, s.slice(2, -2)));
+    else f.appendChild(h('em', null, s.slice(1, -1)));
+    last = m.index + s.length;
+  }
+  if (last < text.length) f.appendChild(document.createTextNode(text.slice(last)));
+  return f;
+}
+function splitRow(l) { l = l.trim(); if (l[0] === '|') l = l.slice(1); if (l[l.length - 1] === '|') l = l.slice(0, -1); return l.split('|').map(function (c) { return c.trim(); }); }
+function md(src) {
+  var root = h('div', {class: 'mdr'}); var L = String(src).replace(/\r/g, '').split('\n'); var i = 0;
+  while (i < L.length) {
+    var l = L[i], m;
+    if (/^\s*```/.test(l)) { var buf = []; i++; while (i < L.length && !/^\s*```/.test(L[i])) buf.push(L[i++]); i++; root.appendChild(h('pre', null, buf.join('\n'))); }
+    else if ((m = /^(#{1,6})\s+(.*)$/.exec(l))) { var hh = h('h' + Math.min(4, m[1].length)); hh.appendChild(inline(m[2])); root.appendChild(hh); i++; }
+    else if (/^\s*\|/.test(l) && i + 1 < L.length && /^\s*\|?\s*:?-{2,}/.test(L[i + 1])) {
+      var tb = h('table'), hd = splitRow(l); i += 2;
+      var tr = h('tr'); hd.forEach(function (c) { var th = h('th'); th.appendChild(inline(c)); tr.appendChild(th); }); tb.appendChild(h('thead', null, tr));
+      var bd = h('tbody');
+      while (i < L.length && /^\s*\|/.test(L[i])) { var r = h('tr'); splitRow(L[i]).forEach(function (c) { var td = h('td'); td.appendChild(inline(c)); r.appendChild(td); }); bd.appendChild(r); i++; }
+      tb.appendChild(bd); root.appendChild(tb);
+    }
+    else if (/^\s*([-*+]|\d+[.)])\s+/.test(l)) {
+      var ord = /^\s*\d/.test(l), ul = h(ord ? 'ol' : 'ul');
+      while (i < L.length && /^\s*([-*+]|\d+[.)])\s+/.test(L[i])) { var li = h('li'); li.appendChild(inline(L[i].replace(/^\s*([-*+]|\d+[.)])\s+/, ''))); ul.appendChild(li); i++; }
+      root.appendChild(ul);
+    }
+    else if (!l.trim()) i++;
+    else { var pb = []; while (i < L.length && L[i].trim() && !/^(#{1,6}\s|\s*```|\s*([-*+]|\d+[.)])\s+|\s*\|)/.test(L[i])) pb.push(L[i++]); if (!pb.length) { pb.push(L[i++]); } var p = h('p'); p.appendChild(inline(pb.join(' '))); root.appendChild(p); }
+  }
+  return root;
+}
+function marked(text, q) {
+  var f = document.createDocumentFragment();
+  if (!q) { f.appendChild(document.createTextNode(text)); return f; }
+  var lo = text.toLowerCase(), ql = q.toLowerCase(), i = 0, j;
+  while ((j = lo.indexOf(ql, i)) >= 0) { f.appendChild(document.createTextNode(text.slice(i, j))); f.appendChild(h('mark', null, text.slice(j, j + q.length))); i = j + q.length; }
+  f.appendChild(document.createTextNode(text.slice(i)));
+  return f;
+}
+function copyBtn(getText) {
+  var b = h('button', {class: 'btn cp', type: 'button', 'aria-label': 'Copy to clipboard'}, 'Copy');
+  b.addEventListener('click', function () {
+    var t = getText(), ok = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1200); };
+    var fb = function () { var ta = h('textarea', {style: 'position:fixed;left:-9999px'}); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta); ok(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, fb); else fb();
+  });
+  return b;
+}
+/* a prompt or reply pane: file name, hash, copy, raw or rendered */
+function textPane(title, path, shaClaimed, q, big) {
+  var info = fileInfo(path), text = fileText(path);
+  var rendered = S.md === '1' && text != null;
+  var pane = h('section', {class: 'pane' + (rendered ? ' rendered' : '') + (big ? ' big' : '')});
+  var sha = info && info.sha ? info.sha : null;
+  var hashNode = null;
+  if (shaClaimed || sha) {
+    var ok = !shaClaimed || !sha || shaClaimed === sha;
+    hashNode = h('span', {title: (shaClaimed || sha) + (ok ? '' : ' (file differs: ' + sha + ')'), style: ok ? '' : 'color:var(--fault)'}, 'sha ' + (shaClaimed || sha).slice(0, 10) + (ok ? '' : ' MISMATCH'));
+  }
+  pane.appendChild(h('div', {class: 'ph'}, h('b', null, title), path ? h('span', {title: path}, base(path)) : null, hashNode, h('span', {class: 'sp'}), text != null ? copyBtn(function () { return text; }) : null));
+  if (text == null) pane.appendChild(h('pre', null, path ? '(file not found: ' + path + ')' : '(none yet)'));
+  else if (rendered) pane.appendChild(md(text));
+  else { var pre = h('pre'); pre.appendChild(marked(text, q)); pane.appendChild(pre); }
+  return pane;
+}
+
+/* ---------- word diff ---------- */
+function wordDiff(a, b) {
+  var A = String(a || '').split(/(\s+)/).filter(Boolean), B = String(b || '').split(/(\s+)/).filter(Boolean);
+  var n = A.length, m = B.length;
+  if (n * m > 160000) return [['d', String(a || '')], ['i', String(b || '')]];
+  var dp = []; for (var i = 0; i <= n; i++) { dp.push(new Array(m + 1).fill(0)); }
+  for (i = n - 1; i >= 0; i--) for (var j = m - 1; j >= 0; j--) dp[i][j] = A[i] === B[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  var out = [], x = 0, y = 0;
+  function push(op, t) { if (out.length && out[out.length - 1][0] === op) out[out.length - 1][1] += t; else out.push([op, t]); }
+  while (x < n && y < m) {
+    if (A[x] === B[y]) { push('=', A[x]); x++; y++; }
+    else if (dp[x + 1][y] >= dp[x][y + 1]) { push('d', A[x++]); } else { push('i', B[y++]); }
+  }
+  while (x < n) push('d', A[x++]); while (y < m) push('i', B[y++]);
+  return out;
+}
+function diffNode(a, b) {
+  var box = h('div', {class: 'df'});
+  wordDiff(a, b).forEach(function (p) { box.appendChild(p[0] === '=' ? document.createTextNode(p[1]) : h('span', {class: p[0]}, p[1])); });
+  return box;
+}
+
+/* ---------- navigation ---------- */
+var content;
+function go(patch) { for (var k in patch) S[k] = patch[k]; writeHash(); renderAll(); window.scrollTo(0, S.scroll ? +S.scroll : 0); }
+function openTurn(t, view) { go({view: view || 'record', turn: String(t.id), p: '1', scroll: '0'}); }
+function turnLink(t, text) {
+  return h('button', {class: 'lk', type: 'button', onclick: function () { openTurn(t, 'record'); }}, text || ('turn ' + t.id + ' · ' + t.actor + ' · ' + t.label));
+}
+function curTurn() { var id = +S.turn; return turnBySeq[id] || null; }
+function moveTurn(d) {
+  if (!turnOrder.length) return;
+  var c = curTurn(), i = c ? turnOrder.indexOf(c) : (d > 0 ? -1 : turnOrder.length);
+  i = Math.max(0, Math.min(turnOrder.length - 1, i + d));
+  S.turn = String(turnOrder[i].id); if (S.view === 'timeline') S.p = '1';
+  writeHash(); renderAll(true);
+}
+document.addEventListener('keydown', function (e) {
+  var tg = e.target && e.target.tagName;
+  if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT' || e.ctrlKey || e.metaKey || e.altKey) return;
+  if ((S.view === 'timeline' || S.view === 'record') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); moveTurn(e.key === 'ArrowRight' ? 1 : -1); }
+});
+
+/* ---------- header ---------- */
+function header() {
+  var chipLabel = {run: 'running', wait: 'waiting for you', done: 'done', fault: 'fault'}[stateKey];
+  if (stateKey === 'fault' && endEv && endEv.state) chipLabel = 'fault · ' + endEv.state;
+  var tot = [
+    ['turns', String(turns.length)],
+    ['wall', fmtDur(wallS)],
+    ['cost', fmtMoney(reported + estimated, anyEst || (turns.length > 0 && reported === 0))],
+    ['your time', fmtDur(yourTime)]
+  ];
+  var th = applyTheme();
+  var seg = h('div', {class: 'seg', role: 'group', 'aria-label': 'Theme'});
+  [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].forEach(function (p) {
+    seg.appendChild(h('button', {type: 'button', 'aria-pressed': String(th === p[0]), onclick: function () { setTheme(p[0]); }}, p[1]));
+  });
+  var caseTxt = [(startEv && startEv.case) || D.case, (startEv && startEv.variant) || D.variant].filter(Boolean);
+  return h('header', {class: 'top'},
+    h('span', {class: 'run'}, runName),
+    caseTxt.length ? h('span', {class: 'case'}, caseTxt.join(' · variant ')) : null,
+    h('span', {class: 'chip ' + stateKey, role: 'status'}, h('i'), chipLabel),
+    h('div', {class: 'totals'}, tot.map(function (t) { return h('span', null, t[0], h('b', null, t[1])); })),
+    seg);
+}
+function tabs() {
+  var wrap = h('div', {class: 'tabs', role: 'tablist'});
+  [['timeline', 'Timeline'], ['record', 'Record'], ['document', 'Document'], ['scorecard', 'Scorecard']].forEach(function (p) {
+    wrap.appendChild(h('button', {class: 'tab', role: 'tab', type: 'button', 'aria-selected': String(S.view === p[0]), onclick: function () { go({view: p[0], scroll: '0'}); }}, p[1]));
+  });
+  return wrap;
+}
+function frame(title, badge, body, extra) {
+  return h('section', {class: 'frame'}, h('div', {class: 'fh'}, h('h2', null, title), badge ? h('span', {class: 'badge'}, badge) : null, h('span', {class: 'sp'}), extra || null), body);
+}
+
+/* ---------- timeline ---------- */
+var LABELW = 150, PADX = 18, GAPSTEP = 16, MINBAR = 96, LANEH = 68, FACH = 84, YOUH = 56;
+function tickLabel(e) {
+  switch (e.kind) {
+    case 'run.start': return 'setup';
+    case 'tally': return 'tally ' + (e.what || '');
+    case 'apply': return 'apply' + (e.version ? ' ' + e.version : '');
+    case 'check': return 'check' + (e.tool ? ' · ' + e.tool : '');
+    case 'hook': return 'hook ' + (e.name || '');
+    case 'poll': return 'poll';
+    case 'score': return 'score';
+    default: return e.kind;
+  }
+}
+var SKIP = {'run.end': 1, 'step.start': 1, 'step.end': 1, 'turn.start': 1, 'turn.end': 1, 'note': 1, 'rank': 1, 'vote': 1, 'proposal': 1, 'row.change': 1, 'doc.version': 1, 'question': 1, 'ruling': 1, 'fault': 1, 'refuse': 1};
+function collectItems() {
+  var items = [];
+  turns.forEach(function (t) { items.push({type: 'bar', step: t.step, lane: laneOf(t.actor), s0: t.s0, s1: t.s1, turn: t}); });
+  EV.forEach(function (e) {
+    var stepName = e.step || '';
+    if (e.kind === 'fault') items.push({type: 'mk', step: stepName, lane: laneOf(e.actor || 'facilitator'), s0: e.s, s1: e.s, ev: e, label: e.reason || 'fault'});
+    else if (e.kind === 'refuse') items.push({type: 'mk', step: stepName, lane: laneOf(e.actor || 'facilitator'), s0: e.s, s1: e.s, ev: e, label: 'refused ' + (e.what || '') + (e.row ? ' ' + e.row : '')});
+    else if (e.kind === 'check' && e.failing && e.failing.length) {
+      items.push({type: 'tick', step: stepName, lane: 0, s0: e.s, s1: e.s, ev: e, label: tickLabel(e)});
+      items.push({type: 'mk', step: stepName, lane: 0, s0: e.s, s1: e.s, ev: e, label: e.failing.length + ' failing'});
+    }
+    else if (!SKIP[e.kind]) items.push({type: 'tick', step: stepName, lane: 0, s0: e.s, s1: e.s, ev: e, label: tickLabel(e)});
+  });
+  turns.forEach(function (t) { var dup = EV.some(function (e) { return e.kind === 'fault' && e.actor === t.actor && e.step === t.step; }); if (t.ok === false && !dup) items.push({type: 'mk', step: t.step, lane: laneOf(t.actor), s0: t.s1, s1: t.s1, turn: t, label: 'failed'}); });
+  asks.forEach(function (a) {
+    items.push({type: 'mk', step: a.step || '', lane: laneOf(a.actor || 'facilitator'), s0: a.s0, s1: a.s0, ev: a.q, label: a.open ? 'question' : 'question', open: a.open});
+    items.push({type: 'you', step: a.step || '', lane: YOU, s0: a.s0, s1: a.s1, ask: a});
+  });
+  return items;
+}
+var ALL_ITEMS = collectItems();
+function layout(pps, compress) {
+  var thr = Math.max(90, 3 * median(turns.map(function (t) { return t.dur; }).filter(function (d) { return d > 0; })) || 90);
+  var gaps = [];
+  if (compress) {
+    var iv = [];
+    ALL_ITEMS.forEach(function (it) { if (it.type !== 'you') iv.push([it.s0, it.s1]); });
+    iv.sort(function (a, b) { return a[0] - b[0]; });
+    var cur = null;
+    iv.forEach(function (p) {
+      if (!cur) { cur = [p[0], p[1]]; return; }
+      if (p[0] - cur[1] > thr) { gaps.push({a: cur[1], b: p[0]}); cur = [p[0], p[1]]; } else if (p[1] > cur[1]) cur[1] = p[1];
+    });
+  }
+  var brk = 28 / pps;
+  function X(s) {
+    var r = 0;
+    for (var i = 0; i < gaps.length; i++) {
+      var g = gaps[i];
+      if (s >= g.b) r += (g.b - g.a) - brk; else if (s > g.a) { r += (s - g.a) * (1 - brk / (g.b - g.a)); break; } else break;
+    }
+    return (s - r) * pps;
+  }
+  var out = {steps: [], placed: [], breaks: [], width: 0};
+  var prevEnd = PADX, prevLastS = null;
+  steps.forEach(function (st) {
+    var its = ALL_ITEMS.filter(function (it) { return it.step === st.name; });
+    if (!its.length) return;
+    var minRaw = Infinity, firstS = Infinity;
+    its.forEach(function (it) { minRaw = Math.min(minRaw, X(it.s0)); firstS = Math.min(firstS, it.s0); });
+    var idle = 0;
+    if (prevLastS != null) gaps.forEach(function (g) { if (g.a >= prevLastS - 1e-6 && g.b <= firstS + 1e-6) idle += g.b - g.a; });
+    var start = prevEnd + GAPSTEP + (idle ? 30 : 0);
+    var off = Math.max(0, start - minRaw), lo = Infinity, hi = 0;
+    var cursor = {}, mcur = {};
+    var byLane = {}; its.forEach(function (it) { (byLane[it.lane] = byLane[it.lane] || []).push(it); });
+    Object.keys(byLane).forEach(function (ln) {
+      var arr = byLane[ln].slice().sort(function (a, b) { return (a.type === 'mk') - (b.type === 'mk') || a.s0 - b.s0; });
+      var cur = -1e9, tcur = -1e9, mcur2 = -1e9, lastBarEnd = -1e9;
+      arr.forEach(function (it) {
+        var raw = X(it.s0) + off, w;
+        if (it.type === 'bar') { w = Math.max(X(it.s1) - X(it.s0), MINBAR); it.x = Math.max(raw, cur); it.w = w; cur = it.x + w + 6; lastBarEnd = it.x + w; }
+        else if (it.type === 'you') { w = Math.max(X(it.s1) - X(it.s0), 84); it.x = Math.max(raw, tcur); it.w = w; tcur = it.x + w + 6; }
+        else if (it.type === 'tick') { w = Math.max(14, it.label.length * 6.9 + 10); it.x = Math.max(raw, tcur); it.w = w; tcur = it.x + w + 4; }
+        else { w = it.lane === 0 ? 22 + trunc(it.label, 26).length * 6.9 : Math.max(18, trunc(it.label, 26).length * 6.9); var bx = (it.lane !== 0 && lastBarEnd > -1e8 && Math.abs(raw - lastBarEnd) < 400) ? Math.max(raw, lastBarEnd + 4) : raw; it.x = Math.max(bx, mcur2); it.w = w; mcur2 = it.x + w + 6; }
+        lo = Math.min(lo, it.x); hi = Math.max(hi, it.x + it.w);
+      });
+    });
+    var sx0 = lo - 8, sx1 = Math.max(hi + 8, sx0 + 112);
+    out.steps.push({name: st.name, tag: st.tag, x0: sx0, x1: sx1, firstS: firstS});
+    if (idle) out.breaks.push({x: (prevEnd + sx0) / 2 - 12 + 4, idle: idle});
+    its.forEach(function (it) { out.placed.push(it); });
+    prevEnd = sx1;
+    var ls = -Infinity; its.forEach(function (it) { if (it.type !== 'you') ls = Math.max(ls, it.s1); }); prevLastS = ls;
+  });
+  out.width = prevEnd + PADX;
+  return out;
+}
+var AUTOIDLE = false;
+function tlLayout(avail) {
+  var durs = turns.map(function (t) { return t.dur; }).filter(function (d) { return d > 0; });
+  var pps = durs.length ? Math.min(4, Math.max(0.01, 150 / median(durs))) : 1;
+  var compress = S.idle === '1', L = layout(pps, compress);
+  if (S.idle == null && !compress && L.width > Math.max(3500, avail * 3)) { var L2 = layout(pps, true); if (L2.width < L.width * 0.8) { compress = true; L = L2; AUTOIDLE = true; } }
+  if (S.fit !== 'off') {
+    for (var k = 0; k < 8; k++) {
+      if (L.width <= avail * 1.0 + 2) break;
+      pps = Math.max(0.0005, pps * (avail - 200 > 100 ? (avail - 200) / Math.max(1, L.width - 200) : 0.5));
+      L = layout(pps, compress);
+    }
+  }
+  return L;
+}
+function laneTop(i) { var t = 0; for (var k = 0; k < i; k++) t += laneH(k); return t; }
+function laneH(i) { return i === 0 ? FACH : i === YOU ? YOUH : LANEH; }
+
+function timelineView() {
+  var wrap = h('div', {class: 'tlwrap'});
+  var scroll = h('div', {class: 'tlscroll', id: 'tls'});
+  var avail = Math.max(600, (document.documentElement.clientWidth || 1200) - 48 - (curTurn() && S.p === '1' ? 410 : 0) - LABELW - 4);
+  var L = tlLayout(avail);
+  var W = LABELW + L.width;
+  var inner = h('div', {class: 'tlin', style: 'width:' + W + 'px'});
+  var head = h('div', {class: 'tlhead'});
+  head.appendChild(h('div', {class: 'lab', style: 'height:70px;border-bottom:0'}));
+  var totalH = lanes.reduce(function (a, _, i) { return a + laneH(i); }, 0);
+  /* step bands (behind everything) and headers */
+  var bands = h('div', {style: 'position:absolute;left:' + LABELW + 'px;top:0;height:' + totalH + 'px;width:' + L.width + 'px;pointer-events:none'});
+  L.steps.forEach(function (s, i) {
+    bands.appendChild(h('div', {class: 'stepbg', style: 'left:' + s.x0 + 'px;width:' + (s.x1 - s.x0) + 'px;' + (i % 2 ? 'background:transparent' : '')}));
+    var sh = h('button', {class: 'sh', type: 'button', title: 'Open step ' + s.name + ' in the Record view', style: 'left:' + (LABELW + s.x0) + 'px;width:' + Math.min(s.x1 - s.x0, 220) + 'px',
+      onclick: function () { go({view: 'record', step: s.name, cmp: '1', scroll: '0'}); }},
+      h('span', {class: 'sn'}, s.name), h('span', {class: 'st'}, s.tag || ''), h('span', {class: 'sw'}, '+' + fmtDur(s.firstS)));
+    head.appendChild(sh);
+  });
+  inner.appendChild(head);
+  var lanesBox = h('div', {style: 'position:relative;height:' + totalH + 'px'});
+  lanesBox.appendChild(bands);
+  L.breaks.forEach(function (b) { bands.appendChild(h('div', {class: 'brk', style: 'left:' + b.x + 'px'}, h('span', null, 'idle ' + fmtDur(b.idle)))); });
+  lanes.forEach(function (ln, i) {
+    var row = h('div', {class: 'lane', style: 'height:' + laneH(i) + 'px;' + (ln.color ? '--lc:' + ln.color : '')});
+    row.appendChild(h('div', {class: 'lab', style: 'height:100%', title: ln.name + (ln.sub ? ' \u00b7 ' + ln.sub : '')}, h('b', null, ln.color ? h('i') : null, ln.name), h('span', null, ln.sub)));
+    lanesBox.appendChild(row);
+    ln.row = row;
+  });
+  var cur = curTurn();
+  L.placed.forEach(function (it) {
+    var ln = lanes[it.lane] || lanes[0], row = ln.row, x = LABELW + it.x;
+    var lh = laneH(it.lane);
+    if (it.type === 'bar') {
+      var t = it.turn, cost = t.cost != null ? '$' + t.cost.toFixed(2) : (t.est ? '~$' + t.cost2.toFixed(2) : '');
+      var b = h('button', {type: 'button', class: 'bar' + (cur && cur.id === t.id ? ' sel' : '') + (t.ok === false ? ' err' : '') + (t.running ? ' live' : ''), 'data-turn': t.id,
+        style: 'left:' + x + 'px;width:' + it.w + 'px;top:' + (it.lane === 0 ? 8 : 13) + 'px;--lc:' + laneColor(t.actor),
+        title: t.actor + ' · ' + t.label + ' · ' + fmtDur(t.dur) + (cost ? ' · ' + cost : '') + (t.running ? ' (running)' : '') + (t.ok === false ? ' · failed' : ''),
+        onclick: function () { go({turn: String(t.id), p: '1'}); }},
+        h('span', {class: 'n'}, t.label, h('em', null, it.w >= 190 ? fmtDur(t.dur) : '')), it.w >= 140 && cost ? h('span', {class: 'c'}, cost) : null);
+      row.appendChild(b);
+    } else if (it.type === 'tick') {
+      row.appendChild(h('div', {class: 'tick', style: 'left:' + x + 'px;top:10px'}));
+      row.appendChild(h('div', {class: 'tl', style: 'left:' + (x - 2) + 'px;top:40px', title: it.label}, it.label));
+    } else if (it.type === 'mk') {
+      var top = it.lane === 0 ? 60 : 22;
+      var m = h('button', {type: 'button', class: 'mk', style: 'left:' + (x + 2) + 'px;top:' + top + 'px', title: it.label + (it.ev && it.ev.detail ? ': ' + it.ev.detail : '') + (it.ev && it.ev.reason && it.ev.kind === 'refuse' ? ': ' + it.ev.reason : ''),
+        onclick: function () { if (it.turn) go({turn: String(it.turn.id), p: '1'}); }});
+      row.appendChild(m);
+      row.appendChild(h('div', {class: 'mkl', style: it.lane === 0 ? 'left:' + (x + 24) + 'px;top:' + (top - 2) + 'px' : 'left:' + (x - 2) + 'px;top:49px'}, trunc(it.label, 26)));
+    } else if (it.type === 'you') {
+      var a = it.ask;
+      row.appendChild(h('div', {class: 'you' + (a.open ? ' open' : ''), style: 'left:' + x + 'px;width:' + it.w + 'px;top:13px', title: (a.q.text || a.q.question || 'question')},
+        h('span', null, fmtDur(a.dur) + (a.open ? ' waiting' : ''))));
+    }
+  });
+  inner.appendChild(lanesBox);
+  scroll.appendChild(inner);
+  wrap.appendChild(scroll);
+  if (cur && S.p === '1') wrap.appendChild(sidePanel(cur));
+  var ctl = h('span', {style: 'display:inline-flex;gap:8px'},
+    h('button', {class: 'btn', type: 'button', 'aria-pressed': String(S.fit !== 'off'), onclick: function () { go({fit: S.fit === 'off' ? '1' : 'off', x: '0'}); }}, 'Fit'),
+    h('button', {class: 'btn', type: 'button', 'aria-pressed': String(S.idle === '1' || AUTOIDLE), onclick: function () { go({idle: (S.idle === '1' || AUTOIDLE) ? 'off' : '1', x: '0'}); }}, 'Compress idle time'));
+  var badge = runName + ' · ' + L.steps.length + ' steps' + (RUNNING ? ' · live' : '');
+  var f = frame('Timeline', badge, wrap, ctl);
+  scroll.addEventListener('scroll', function () { S.x = String(Math.round(scroll.scrollLeft)); schedHash(); });
+  setTimeout(function () {
+    if (S.x) scroll.scrollLeft = +S.x;
+    if (cur && S.p === '1') { var bb = scroll.querySelector('.bar.sel'); if (bb) { var l = bb.offsetLeft, r = l + bb.offsetWidth, v0 = scroll.scrollLeft + LABELW; if (l < v0 || r > scroll.scrollLeft + scroll.clientWidth - 8) { scroll.scrollLeft = Math.max(0, l - LABELW - 90); S.x = String(Math.round(scroll.scrollLeft)); schedHash(); } } }
+  }, 0);
+  var kb = h('div', {class: 'note'}, 'Click a bar for its prompt and reply. Left and right arrow keys move between turns. Click a step name to open it in the Record view.');
+  return h('div', null, f, kb);
+}
+function sidePanel(t) {
+  var end = t.end || {}, st = t.start || {};
+  var p = h('aside', {class: 'side', 'aria-label': 'Turn detail'});
+  p.appendChild(h('div', {style: 'display:flex;gap:8px;align-items:flex-start'}, h('div', {style: 'flex:1;min-width:0'}, h('h3', null, t.actor + ' · ' + t.label), h('span', {class: 'muted mono', style: 'font-size:12px'}, 'step ' + t.step + (t.attempt > 1 ? ' · attempt ' + t.attempt : ''))),
+    h('button', {class: 'btn', type: 'button', onclick: function () { go({p: ''}); }}, 'Close')));
+  var cost = t.cost != null ? '$' + t.cost.toFixed(2) + ' reported' : (t.est ? '~$' + t.cost2.toFixed(2) + ' estimated' : '-');
+  var rows = [['model', t.model || '-'], ['vendor / tool', [st.vendor, st.tool].filter(Boolean).join(' / ') || '-'], ['session', end.session_id || '-'], ['agent', end.agent_id || '-'],
+    ['duration', fmtDur(t.dur) + (t.running ? ' (running)' : '')], ['cost', cost], ['status', t.running ? 'running' : (t.ok === false ? 'failed' : (t.ok ? 'ok' : '-'))]];
+  if (end.resumed != null) rows.push(['session', end.resumed ? 'resumed' : 'new']);
+  var dl = h('dl', {class: 'kv'}); rows.forEach(function (r) { dl.appendChild(h('dt', null, r[0])); dl.appendChild(h('dd', null, r[1])); }); p.appendChild(dl);
+  if (end.error) p.appendChild(h('div', {class: 'errline'}, String(end.error)));
+  var fw = (end.files_written || []).filter(function (f) { return !/\.keep$/.test(f); });
+  if (fw.length) { p.appendChild(h('div', {class: 'muted', style: 'font-size:12.5px'}, 'Files written')); p.appendChild(h('div', {class: 'mono', style: 'font-size:12px;overflow-wrap:anywhere;margin-bottom:6px'}, fw.join('  '))); }
+  p.appendChild(textPane('Prompt', t.promptFile, st.prompt_sha256));
+  p.appendChild(textPane('Reply', t.replyFile, end.reply_sha256));
+  p.appendChild(h('button', {class: 'lk', type: 'button', onclick: function () { openTurn(t, 'record'); }}, 'Open in the Record view'));
+  return p;
+}
+var hashTimer = null;
+function schedHash() { clearTimeout(hashTimer); hashTimer = setTimeout(writeHash, 120); }
+
+/* ---------- record ---------- */
+function turnText(t) { return {p: fileText(t.promptFile) || '', r: fileText(t.replyFile) || ''}; }
+var searchIdx = null;
+function searchTurns(q) {
+  if (!q) return null;
+  var ql = q.toLowerCase(), out = [];
+  turnOrder.forEach(function (t) {
+    var x = turnText(t), pl = x.p.toLowerCase(), rl = x.r.toLowerCase(), n = 0, i = -1;
+    while ((i = pl.indexOf(ql, i + 1)) >= 0) n++; i = -1; while ((i = rl.indexOf(ql, i + 1)) >= 0) n++;
+    if (n) { var src = rl.indexOf(ql) >= 0 ? x.r : x.p, k = src.toLowerCase().indexOf(ql); var from = Math.max(0, k - 30); if (from > 0) { var sp = src.indexOf(' ', from); if (sp > 0 && sp < k) from = sp + 1; } out.push({t: t, n: n, snip: src.slice(from, k + q.length + 50).replace(/\s+/g, ' ')}); }
+  });
+  return out;
+}
+function turnItem(t, extra) {
+  var cost = t.cost != null ? '$' + t.cost.toFixed(2) : (t.est ? '~$' + t.cost2.toFixed(2) : '');
+  var cur = curTurn();
+  return h('button', {class: 'ti', type: 'button', 'aria-current': String(!!(cur && cur.id === t.id)), style: '--lc:' + laneColor(t.actor), onclick: function () { go({turn: String(t.id), cmp: '', scroll: S.scroll}); }},
+    h('i'), h('span', {class: 'a'}, t.actor, h('span', {class: 'sn2'}, extra || t.label)), h('span', {class: 'm'}, fmtDur(t.dur) + (cost ? ' · ' + cost : '')));
+}
+function recordView() {
+  var left = h('nav', {class: 'rl', 'aria-label': 'Steps and turns'});
+  var right = h('div', {class: 'rr'});
+  var input = h('input', {class: 'srch', type: 'search', placeholder: 'Search all prompts and replies', 'aria-label': 'Search prompts and replies', value: S.q || ''});
+  var list = h('div');
+  left.appendChild(input); left.appendChild(list);
+  function drawLeft() {
+    clear(list);
+    var res = searchTurns(S.q);
+    if (res) {
+      list.appendChild(h('div', {class: 'note', style: 'padding:2px 12px 6px'}, res.length + ' turn' + (res.length === 1 ? '' : 's') + ' match'));
+      res.forEach(function (r) { list.appendChild(turnItem(r.t, r.n + '× ' + r.t.step + ': ' + r.snip)); });
+      return;
+    }
+    steps.forEach(function (st) {
+      if (!st.turns.length) return;
+      list.appendChild(h('button', {class: 'sg', type: 'button', title: 'Compare the replies of this step', onclick: function () { go({step: st.name, cmp: '1', turn: '', scroll: S.scroll}); }},
+        h('span', {class: 'sn mono', style: 'color:var(--tool);font-variation-settings:var(--code-bold)'}, st.name), h('span', {class: 'mono faint', style: 'font-size:11.5px'}, st.tag || '')));
+      st.turns.forEach(function (t) { list.appendChild(turnItem(t, t.label + (t.attempt > 1 ? ' (attempt ' + t.attempt + ')' : ''))); });
+    });
+    if (!turns.length) list.appendChild(h('div', {class: 'empty'}, 'No turns yet.'));
+  }
+  function drawRight() {
+    clear(right);
+    var mdOn = S.md === '1';
+    var toggle = h('div', {style: 'display:inline-flex;gap:8px;margin-left:auto'}, h('button', {class: 'btn', type: 'button', 'aria-pressed': String(mdOn), onclick: function () { go({md: mdOn ? '' : '1', scroll: S.scroll}); }}, 'Rendered Markdown'));
+    if (S.cmp === '1' && S.step) {
+      var st = steps[stepIdx[S.step]];
+      right.appendChild(h('div', {class: 'hd'}, h('h3', null, 'Step ' + S.step), h('span', {class: 'badge'}, (st && st.tag) || ''), toggle));
+      var ts2 = st ? st.turns : [];
+      right.appendChild(h('div', {class: 'muted', style: 'font-size:12.5px;margin-bottom:6px'}, ts2.length + ' turn' + (ts2.length === 1 ? '' : 's') + ' in this step, replies side by side. Select a turn on the left for its prompt.'));
+      var cols = h('div', {class: 'cols'});
+      ts2.forEach(function (t) {
+        var c = h('div', {style: 'min-width:0'}, h('div', {class: 'hd'}, h('b', {class: 'mono', style: 'color:' + laneColor(t.actor)}, t.actor), h('span', {class: 'muted mono'}, t.label + ' · ' + fmtDur(t.dur))));
+        c.appendChild(textPane('Reply', t.replyFile, t.end && t.end.reply_sha256, S.q, true));
+        cols.appendChild(c);
+      });
+      right.appendChild(cols); return;
+    }
+    var t = curTurn() || turnOrder[0];
+    if (!t) { right.appendChild(h('div', {class: 'empty'}, 'No turns recorded yet.')); return; }
+    var st2 = t.start || {}, en = t.end || {};
+    right.appendChild(h('div', {class: 'hd'}, h('h3', null, t.actor + ' · ' + t.label), h('span', {class: 'badge'}, 'step ' + t.step), h('span', {class: 'muted mono', style: 'font-size:12.5px'}, [t.model, fmtDur(t.dur), t.cost != null ? '$' + t.cost.toFixed(2) : (t.est ? '~$' + t.cost2.toFixed(2) : ''), t.step && stepIdx[t.step] != null && steps[stepIdx[t.step]].tag ? 'tag ' + steps[stepIdx[t.step]].tag : ''].filter(Boolean).join(' · ')),
+      steps[stepIdx[t.step]] && steps[stepIdx[t.step]].turns.length > 1 ? h('button', {class: 'btn', type: 'button', onclick: function () { go({step: t.step, cmp: '1', scroll: S.scroll}); }}, 'Compare step replies') : null, toggle));
+    if (en.error) right.appendChild(h('div', {class: 'errline'}, String(en.error)));
+    var two = h('div', {class: 'two'});
+    two.appendChild(textPane('Prompt', t.promptFile, st2.prompt_sha256, S.q, true));
+    two.appendChild(textPane('Reply', t.replyFile, en.reply_sha256, S.q, true));
+    right.appendChild(two);
+    if (t.running) right.appendChild(h('div', {class: 'note'}, 'This turn is still running; the reply appears when it ends.'));
+  }
+  input.addEventListener('input', function () { S.q = input.value; writeHash(); drawLeft(); drawRight(); });
+  drawLeft(); drawRight();
+  var badge = runName + (curTurn() ? ' · turn ' + S.turn : '');
+  return frame('Record', badge, h('div', {class: 'rec'}, left, right));
+}
+
+/* ---------- document ---------- */
+function parseDoc(text) {
+  var L = String(text || '').replace(/\r/g, '').split('\n'), secs = [], cur = null, title = '';
+  var head = null;
+  for (var i = 0; i < L.length; i++) {
+    var l = L[i], m = /^(#{1,6})\s+(.*)$/.exec(l);
+    if (m) { if (m[1].length === 1 && !title) title = m[2]; cur = {title: m[2], head: null, rows: [], text: []}; secs.push(cur); head = null; continue; }
+    if (/^\s*\|/.test(l)) {
+      if (!cur) { cur = {title: '', head: null, rows: [], text: []}; secs.push(cur); }
+      var cells = splitRow(l);
+      if (/^:?-{2,}/.test(cells[0] || '')) continue;
+      if (!cur.head && !cur.rows.length) { cur.head = cells; continue; }
+      cur.rows.push({id: cells[0], cells: cells, raw: l.trim()});
+    } else if (l.trim() && cur) cur.text.push(l.trim());
+  }
+  return {title: title, secs: secs};
+}
+var versions = [], verEv = {};
+EV.forEach(function (e) { if (e.kind === 'doc.version' && e.version && !(e.version in verEv)) { verEv[e.version] = e; versions.push(e.version); } });
+var changesBy = {}; // version -> row -> [row.change events]
+EV.forEach(function (e) { if (e.kind === 'row.change') { var v = e.version || '?'; ((changesBy[v] = changesBy[v] || {})[e.row] = changesBy[v][e.row] || []).push(e); } });
+function docFor(v) { var e = verEv[v]; return e && e.file && D.docs[e.file] != null ? parseDoc(D.docs[e.file]) : null; }
+
+function causeBlocks(ch) {
+  var out = [], c = bySeq[ch.cause];
+  var apply = null;
+  if (c && c.kind === 'apply') apply = c;
+  else EV.forEach(function (e) { if (e.kind === 'apply' && e.version === ch.version && e.step === ch.step && e.seq <= ch.seq) apply = e; });
+  if (c && (c.kind === 'turn.end' || c.kind === 'turn.start')) {
+    var t = turnOfEvent(c.seq);
+    if (t) {
+      out.push({k: 'turn', t: t, text: 'Edited by the ' + t.label + ' turn of ' + t.actor + ' (step ' + t.step + ').'});
+      var chk = null; EV.forEach(function (e) { if (e.kind === 'check' && e.seq < ch.seq && ((e.failing || []).indexOf(ch.row) >= 0)) chk = e; });
+      if (chk) {
+        var why = chk.reasons && chk.reasons[ch.row]; out.push({k: 'check', e: chk, text: 'It answered the finding on this row from check ' + (chk.tool || '') + (why ? ': ' + String(Array.isArray(why) ? why.join(' — ') : why).replace(/[.\s]+$/, '') : '') + '.'});
+      }
+    }
+  }
+  if (apply) {
+    var entry = (apply.applied || []).filter(function (a) { return a.row === ch.row; })[0], id = entry && entry.id;
+    if (id && id !== ch.row) {
+      var prop = null; EV.forEach(function (e) { if (e.kind === 'proposal' && e.id === id && e.seq < apply.seq) prop = e; });
+      if (prop) out.push({k: 'proposal', e: prop, text: 'Proposal ' + id + (prop.by ? ' by ' + prop.by.join(', ') : '') + ' (' + (prop.action || 'edit') + '): ' + (prop.why || 'no reason given')});
+      var votes = EV.filter(function (e) { return e.kind === 'vote' && e.step === apply.step && e.votes && e.votes[id] != null && e.seq < apply.seq; });
+      if (votes.length) out.push({k: 'votes', id: id, votes: votes});
+      var tl = bySeq[apply.cause]; if (!tl || tl.kind !== 'tally') { tl = null; EV.forEach(function (e) { if (e.kind === 'tally' && e.step === apply.step && e.seq < apply.seq) tl = e; }); }
+      if (tl) out.push({k: 'tally', e: tl, id: id});
+    }
+    out.push({k: 'apply', e: apply, row: ch.row});
+  }
+  if (!out.length) out.push({k: 'generic', text: c ? 'Caused by event ' + c.seq + ' (' + c.kind + ').' : 'No cause recorded.'});
+  return out;
+}
+function renderCause(b) {
+  var li = h('li');
+  if (b.k === 'turn') { li.appendChild(h('div', null, b.text, ' ', turnLink(b.t))); }
+  else if (b.k === 'check') { li.className = 'fnd'; li.appendChild(h('div', null, b.text)); }
+  else if (b.k === 'proposal') { li.appendChild(h('div', null, b.text)); if (b.e.new) li.appendChild(h('div', {class: 'df'}, b.e.new)); var by = (b.e.by || []).map(function (a) { return turnsOfActorInStep(a, b.e.step); }).filter(Boolean); by.forEach(function (t) { li.appendChild(h('div', null, 'cast in ', turnLink(t))); }); }
+  else if (b.k === 'votes') {
+    li.appendChild(h('div', null, 'Votes as cast:'));
+    var box = h('div');
+    b.votes.forEach(function (v) {
+      var t = turnOfEvent(v.cause), vote = v.votes[b.id], why = v.reasons && v.reasons[b.id];
+      box.appendChild(h('div', null, h('span', {class: 'vt'}, v.actor + ': ' + vote), why ? h('span', {class: 'why'}, why + ' ') : null, t ? turnLink(t, 'turn ' + t.id) : null));
+    });
+    li.appendChild(box);
+  }
+  else if (b.k === 'tally') { var r = b.e.result && b.e.result[b.id]; li.appendChild(h('div', null, 'Tally: ' + (r ? 'adopt ' + r.adopt + ', reject ' + r.reject + ', abstain ' + r.abstain + (r.adopted ? ' → adopted' : ' → not adopted') : JSON.stringify(b.e.result || {})))); }
+  else if (b.k === 'apply') {
+    var ap = b.e, applied = (ap.applied || []).map(function (a) { return a.row + ' (' + a.action + ')'; }).join(', '), ref = (ap.refused || []).map(function (a) { return a.row + ': ' + a.reason; }).join('; ');
+    li.appendChild(h('div', null, 'Applied to ' + (ap.version || '?') + ': ' + (applied || 'nothing') + (ref ? '. Refused: ' + ref : '')));
+  }
+  else li.appendChild(h('div', {class: 'gen'}, b.text));
+  return li;
+}
+function turnsOfActorInStep(actor, step) { return turns.filter(function (t) { return t.actor === actor && t.step === step; })[0] || null; }
+
+function documentView() {
+  var vs = versions.slice();
+  if (!vs.length) return frame('Document', runName, h('div', {class: 'empty'}, 'No document version yet.' + (RUNNING ? ' The first one appears after the draft step.' : '')));
+  var v = S.v && verEv[S.v] ? S.v : vs[vs.length - 1];
+  var doc = docFor(v), chg = changesBy[v] || {};
+  var side = h('aside', {class: 'side doc', 'aria-label': 'Row history'});
+  var tbl = h('div', {class: 'dt'});
+  var bar = h('div', {class: 'docbar'});
+  vs.forEach(function (x) {
+    var n = Object.keys(changesBy[x] || {}).length;
+    bar.appendChild(h('button', {class: 'vb', type: 'button', 'aria-pressed': String(x === v), title: 'step ' + (verEv[x].step || '') + (n ? ', ' + n + ' rows changed' : ''), onclick: function () { go({v: x, scroll: S.scroll}); }}, x, h('small', null, n ? n + ' chg' : verEv[x].rows != null ? verEv[x].rows + ' rows' : '')));
+  });
+  var fid = h('input', {class: 'srch', style: 'margin:0 0 0 auto;width:190px', type: 'search', placeholder: 'Row id prefix', 'aria-label': 'Filter by row id prefix', value: S.ids || ''});
+  var only = h('button', {class: 'btn', type: 'button', 'aria-pressed': String(S.chg === '1'), onclick: function () { go({chg: S.chg === '1' ? '' : '1', scroll: S.scroll}); }}, 'Changed rows only');
+  bar.appendChild(fid); bar.appendChild(only);
+  function drawTable() {
+    clear(tbl);
+    if (!doc) { tbl.appendChild(h('div', {class: 'empty'}, 'The file of ' + v + ' is not in the record.')); return; }
+    var pre = (S.ids || '').toLowerCase(), shown = 0;
+    doc.secs.forEach(function (sec) {
+      var rows = sec.rows.filter(function (r) { return (!pre || String(r.id).toLowerCase().indexOf(pre) === 0) && (S.chg !== '1' || chg[r.id]); });
+      if (!rows.length && !(sec.rows.length === 0 && !pre && S.chg !== '1')) return;
+      if (sec.title) tbl.appendChild(h('h3', null, sec.title));
+      sec.text.forEach(function (tx) { tbl.appendChild(h('p', {class: 'muted', style: 'margin:2px 0'}, tx)); });
+      if (!rows.length) return;
+      var tb = h('table', {class: 'rows'}), hr = h('tr', null, h('th', {class: 'g'}, ''));
+      (sec.head || []).forEach(function (c) { hr.appendChild(h('th', null, c)); });
+      tb.appendChild(h('thead', null, hr));
+      var bd = h('tbody');
+      rows.forEach(function (r) {
+        shown++;
+        var c = chg[r.id], kind = c ? c[c.length - 1].change : null;
+        var tr = h('tr', {class: 'r' + (c ? ' ch' : '') + (S.row === r.id ? ' sel' : ''), tabindex: '0', 'data-row': r.id, 'aria-label': 'Row ' + r.id + (c ? ', changed at ' + v : ''),
+          onclick: function () { go({row: S.row === r.id ? '' : r.id, scroll: S.scroll}); }, onkeydown: function (e) { if (e.key === 'Enter') { e.preventDefault(); go({row: r.id, scroll: S.scroll}); } }});
+        tr.appendChild(h('td', {class: 'g'}, c ? h('span', {class: 'gm', title: kind + ' at ' + v}, kind === 'added' ? 'new' : kind === 'removed' ? 'del' : 'edit') : null));
+        r.cells.forEach(function (x, i) { tr.appendChild(h('td', {class: i === 0 ? 'id' : ''}, x)); });
+        bd.appendChild(tr);
+      });
+      tb.appendChild(bd); tbl.appendChild(tb);
+    });
+    var gone = Object.keys(chg).filter(function (id) { return chg[id].some(function (c) { return c.change === 'removed'; }) && (!pre || id.toLowerCase().indexOf(pre) === 0); });
+    if (gone.length) {
+      tbl.appendChild(h('h3', null, 'Removed at ' + v));
+      var tb2 = h('table', {class: 'rows'}), b2 = h('tbody');
+      gone.forEach(function (id) { var c = chg[id].filter(function (x) { return x.change === 'removed'; })[0]; b2.appendChild(h('tr', {class: 'r ghost', onclick: function () { go({row: id, scroll: S.scroll}); }}, h('td', {class: 'g'}, h('span', {class: 'gm'}, '−')), h('td', {class: 'id'}, id), h('td', null, c.before || ''))); });
+      tb2.appendChild(b2); tbl.appendChild(tb2);
+    }
+    if (!shown && !gone.length) tbl.appendChild(h('div', {class: 'empty'}, 'No rows match.'));
+  }
+  function histFor(row) {
+    clear(side);
+    if (!row) { side.style.display = 'none'; return; }
+    side.style.display = '';
+    side.appendChild(h('div', {style: 'display:flex;align-items:center;gap:8px'}, h('h3', {class: 'mono', style: 'margin:0;flex:1'}, row), h('button', {class: 'btn', type: 'button', onclick: function () { go({row: '', scroll: S.scroll}); }}, 'Close')));
+    var all = EV.filter(function (e) { return e.kind === 'row.change' && e.row === row; }).sort(function (a, b) { return b.seq - a.seq; });
+    if (!all.length) side.appendChild(h('div', {class: 'note', style: 'padding-left:0'}, 'This row never changed after the base document.'));
+    all.forEach(function (c) {
+      var box = h('div', {class: 'hist'});
+      box.appendChild(h('div', {class: 'hh'}, h('b', {class: 'mono'}, c.version || '?'), h('span', {class: 'muted'}, c.change), h('span', {class: 'faint mono', style: 'font-size:11.5px'}, 'step ' + c.step)));
+      box.appendChild(diffNode(c.before || '', c.after || ''));
+      var ul = h('ul', {class: 'cz'}); causeBlocks(c).forEach(function (b) { ul.appendChild(renderCause(b)); }); box.appendChild(ul);
+      side.appendChild(box);
+    });
+    var other = EV.filter(function (e) {
+      return (e.kind === 'check' && (e.failing || []).indexOf(row) >= 0) || (e.kind === 'proposal' && e.row === row) || (e.kind === 'refuse' && e.row === row);
+    });
+    if (other.length) {
+      side.appendChild(h('div', {class: 'hist'}, h('b', null, 'Also on this row')));
+      var ul2 = h('ul', {class: 'cz'});
+      other.forEach(function (e) {
+        var li = h('li', {class: e.kind === 'proposal' ? '' : 'fnd'});
+        if (e.kind === 'check') { var why = e.reasons && e.reasons[row]; li.appendChild(h('div', null, 'Check ' + (e.tool || '') + ' flagged it' + (why ? ': ' + (Array.isArray(why) ? why.join(' — ') : why) : ''))); }
+        else if (e.kind === 'proposal') {
+          var res = null; EV.forEach(function (t) { if (t.kind === 'tally' && t.result && t.result[e.id] && t.seq > e.seq && !res) res = t.result[e.id]; });
+          li.appendChild(h('div', null, 'Proposal ' + e.id + ' by ' + (e.by || []).join(', ') + ': ' + (e.why || '') + (res ? ' → ' + (res.adopted ? 'adopted' : 'not adopted') + ' (' + res.adopt + ' for, ' + res.reject + ' against)' : '')));
+        }
+        else li.appendChild(h('div', null, 'Refused ' + (e.what || '') + ': ' + (e.reason || '')));
+        ul2.appendChild(li);
+      });
+      side.appendChild(ul2);
+    }
+  }
+  fid.addEventListener('input', function () { S.ids = fid.value; writeHash(); drawTable(); });
+  drawTable(); histFor(S.row);
+  var g = h('div', {class: 'docg' + (S.row ? '' : ' noside')}, tbl, side);
+  var title = doc && doc.title ? doc.title : '';
+  return frame('Document', v + (verEv[v].step ? ' · step ' + verEv[v].step : '') + (title ? ' · ' + title : ''), h('div', null, bar, g));
+}
+
+/* ---------- scorecard ---------- */
+function groupBy(key) {
+  var g = {}, ord = [];
+  turns.forEach(function (t) {
+    var k = t[key]; if (!g[k]) { g[k] = {name: k, turns: 0, failed: 0, secs: 0, rep: 0, est: 0, anyEst: false}; ord.push(k); }
+    var x = g[k]; x.turns++; if (t.ok === false) x.failed++; x.secs += t.dur;
+    if (t.cost != null) x.rep += t.cost; else if (t.est) { x.est += t.cost2; x.anyEst = true; }
+  });
+  return ord.map(function (k) { return g[k]; });
+}
+function statTable(rows, keyLabel, colorFn) {
+  var mx = Math.max.apply(null, rows.map(function (r) { return r.secs; }).concat([1]));
+  var tb = h('table', {class: 't'}, h('thead', null, h('tr', null, h('th', null, keyLabel), h('th', {class: 'n'}, 'Turns'), h('th', {class: 'n'}, 'Failed'), h('th', null, 'Wall time'), h('th', {class: 'n'}, 'Cost'))));
+  var bd = h('tbody');
+  rows.forEach(function (r) {
+    bd.appendChild(h('tr', {style: colorFn ? '--lc:' + colorFn(r.name) : ''}, h('td', {class: 'mono'}, r.name), h('td', {class: 'n'}, r.turns), h('td', {class: 'n'}, r.failed || '0'),
+      h('td', {class: 'mono'}, h('span', {class: 'mb', style: 'width:' + Math.round(r.secs / mx * 90) + 'px'}), fmtDur(r.secs)), h('td', {class: 'n'}, fmtMoney(r.rep + r.est, r.anyEst || (r.rep === 0 && r.turns > 0)))));
+  });
+  tb.appendChild(bd); return tb;
+}
+function propStats() {
+  var props = EV.filter(function (e) { return e.kind === 'proposal'; });
+  var adoptedIds = {}, refusedIds = {}, refusedByFac = 0, madeRefused = {proposal: 0, repair: 0};
+  EV.forEach(function (e) {
+    if (e.kind === 'apply') {
+      (e.applied || []).forEach(function (a) { adoptedIds[a.id] = 1; });
+      (e.refused || []).forEach(function (a) { refusedIds[a.id] = 1; });
+    }
+    if (e.kind === 'refuse' && e.what === 'proposal') refusedByFac++;
+  });
+  var out = {proposal: {made: 0, adopted: 0, refused: 0}, repair: {made: 0, adopted: 0, refused: 0}};
+  props.forEach(function (p) { var k = /^R/.test(p.id || '') || p.step === 'outside' || p.step === 'repair' ? 'repair' : 'proposal'; out[k].made++; if (adoptedIds[p.id]) out[k].adopted++; else out[k].refused++; });
+  out.facRefused = refusedByFac;
+  return {out: out, props: props, adoptedIds: adoptedIds};
+}
+function eventSummary(e) {
+  var o = {}; for (var k in e) { if (['seq', 't', 'run', 'step', 'kind', 'actor', 's'].indexOf(k) < 0) o[k] = e[k]; }
+  var s; try { s = JSON.stringify(o); } catch (x) { s = String(o); } return trunc(s, 240);
+}
+var KNOWN = {'run.start': 1, 'run.end': 1, 'step.start': 1, 'step.end': 1, 'turn.start': 1, 'turn.end': 1, 'doc.version': 1, 'row.change': 1, 'rank': 1, 'proposal': 1, 'vote': 1, 'tally': 1, 'apply': 1, 'refuse': 1, 'check': 1, 'question': 1, 'ruling': 1, 'score': 1, 'fault': 1, 'note': 1, 'hook': 1, 'poll': 1};
+function frameBody(el) { return h('div', null, el); }
+function scorecardView() {
+  var g = h('div', {class: 'sc'});
+  var colorFor = function (a) { return laneColor(a); };
+  var sum = h('div', {class: 'note'}, turns.length + ' turns, ' + fmtDur(wallS) + ' wall time, cost ' + fmtMoney(reported + estimated, anyEst || (turns.length > 0 && reported === 0)) +
+    (anyEst ? ' (' + fmtMoney(reported, false) + ' reported + ' + fmtMoney(estimated, true) + ' estimated from minutes at the median reported rate)' : '') + '.');
+  g.appendChild(frame('Per actor', turns.length + ' turns', h('div', null, statTable(groupBy('actor'), 'Actor', colorFor))));
+  g.appendChild(frame('Per step', steps.length + ' steps', h('div', null, statTable(groupBy('step'), 'Step'))));
+  var ps = propStats();
+  var pt = h('table', {class: 't'}, h('thead', null, h('tr', null, h('th', null, ''), h('th', {class: 'n'}, 'Made'), h('th', {class: 'n'}, 'Adopted'), h('th', {class: 'n'}, 'Refused'))),
+    h('tbody', null, [['Proposals', ps.out.proposal], ['Repairs', ps.out.repair]].map(function (r) { return h('tr', null, h('td', null, r[0]), h('td', {class: 'n'}, r[1].made), h('td', {class: 'n'}, r[1].adopted), h('td', {class: 'n'}, r[1].refused)); })));
+  var applies = EV.filter(function (e) { return e.kind === 'apply'; });
+  var edApplied = 0, edRefused = 0; applies.forEach(function (a) { (a.applied || []).forEach(function (x) { if (!ps.props.some(function (p) { return p.id === x.id; })) edApplied++; }); (a.refused || []).forEach(function (x) { if (!ps.props.some(function (p) { return p.id === x.id; })) edRefused++; }); });
+  g.appendChild(frame('Proposals and repairs', ps.props.length + ' cast', h('div', null, pt, h('div', {class: 'note'},
+    'Refused by the facilitator before a vote: ' + ps.out.facRefused + '. Direct edits applied at the return step: ' + edApplied + ', refused: ' + edRefused + '.'))));
+  /* rows per version */
+  var rv = h('table', {class: 't'}, h('thead', null, h('tr', null, h('th', null, 'Version'), h('th', {class: 'n'}, 'Rows'), h('th', {class: 'n'}, 'Edited'), h('th', {class: 'n'}, 'Added'), h('th', {class: 'n'}, 'Removed'))));
+  var rb = h('tbody');
+  versions.forEach(function (v) {
+    var c = {edited: 0, added: 0, removed: 0}, ch = changesBy[v] || {}; Object.keys(ch).forEach(function (r) { ch[r].forEach(function (x) { if (c[x.change] != null) c[x.change]++; }); });
+    rb.appendChild(h('tr', null, h('td', {class: 'mono'}, h('button', {class: 'lk', type: 'button', onclick: function () { go({view: 'document', v: v, scroll: '0'}); }}, v)), h('td', {class: 'n'}, verEv[v].rows != null ? verEv[v].rows : '-'), h('td', {class: 'n'}, c.edited), h('td', {class: 'n'}, c.added), h('td', {class: 'n'}, c.removed)));
+  });
+  rv.appendChild(rb);
+  g.appendChild(frame('Rows changed per version', versions.length + ' versions', versions.length ? rv : h('div', {class: 'empty'}, 'No version yet.')));
+  /* open items */
+  var open = []; EV.forEach(function (e) { if ((e.kind === 'apply' || e.kind === 'tally') && Array.isArray(e.open)) e.open.forEach(function (o) { if (open.indexOf(String(o)) < 0) open.push(String(o)); }); });
+  var checks = EV.filter(function (e) { return e.kind === 'check'; });
+  var ob = h('div', {class: 'pad'});
+  ob.appendChild(h('div', null, open.length ? open.length + ' open item' + (open.length === 1 ? '' : 's') + ': ' : 'No open items.'));
+  if (open.length) ob.appendChild(h('ul', {class: 'mono', style: 'margin:6px 0 0;padding-left:20px;font-size:12.5px'}, open.map(function (o) { return h('li', null, o); })));
+  checks.forEach(function (c) { ob.appendChild(h('div', {class: 'muted', style: 'margin-top:8px;font-size:12.5px'}, 'Check ' + (c.tool || '') + ' at step ' + c.step + ': ' + ((c.failing || []).length ? (c.failing.length + ' failing (' + c.failing.join(', ') + ')') : 'no failing rows') + '.')); });
+  g.appendChild(frame('Open items and checks', open.length + ' open', ob));
+  /* poll */
+  var polls = EV.filter(function (e) { return e.kind === 'poll'; });
+  if (polls.length) {
+    var pe = polls[polls.length - 1], pb = h('div', {class: 'pad'});
+    var tl = pe.tally || {}, mx = Math.max.apply(null, Object.keys(tl).map(function (k) { return tl[k]; }).concat([1]));
+    pb.appendChild(h('div', {class: 'mono', style: 'margin-bottom:8px'}, Object.keys(tl).length ? Object.keys(tl).map(function (k) { return h('div', null, h('span', {class: 'mb', style: 'width:' + Math.round(tl[k] / mx * 120) + 'px'}), k + ': ' + tl[k]); }) : 'No valid answer.'));
+    Object.keys(pe.answers || {}).forEach(function (a) { pb.appendChild(h('div', {class: 'mono', style: 'font-size:12px;color:var(--muted)'}, a)); pb.appendChild(h('div', {class: 'ans'}, String(pe.answers[a]))); });
+    g.appendChild(frame('Poll', Object.keys(pe.answers || {}).length + ' answers', pb));
+  }
+  /* faults */
+  var fl = EV.filter(function (e) { return e.kind === 'fault' || e.kind === 'refuse'; });
+  var fb = fl.length ? h('table', {class: 't'}, h('thead', null, h('tr', null, h('th', null, 'Step'), h('th', null, 'Actor'), h('th', null, 'What'), h('th', null, 'Detail'))),
+    h('tbody', null, fl.map(function (e) { return h('tr', null, h('td', {class: 'mono'}, e.step), h('td', {class: 'mono'}, e.actor), h('td', {class: 'mono', style: 'color:var(--fault)'}, e.kind === 'fault' ? e.reason : 'refused ' + (e.what || '')), h('td', null, trunc(e.detail || e.reason || '', 200) + (e.row ? ' (' + e.row + ')' : ''))); })))
+    : h('div', {class: 'empty'}, 'No faults or refusals.');
+  g.appendChild(frame('Faults and refusals', String(fl.length), fb));
+  /* event log */
+  var lg = h('table', {class: 't'}, h('thead', null, h('tr', null, h('th', {class: 'n'}, 'Seq'), h('th', {class: 'n'}, '+Time'), h('th', null, 'Step'), h('th', null, 'Kind'), h('th', null, 'Actor'), h('th', null, 'Fields'))));
+  var lb = h('tbody'); var shown = S.all === '1' ? EV : EV.slice(0, 80);
+  shown.forEach(function (e) {
+    lb.appendChild(h('tr', null, h('td', {class: 'n'}, e.seq), h('td', {class: 'n'}, fmtDur(e.s)), h('td', {class: 'mono'}, e.step), h('td', {class: 'mono' + (KNOWN[e.kind] ? '' : ' gen')}, e.kind), h('td', {class: 'mono'}, e.actor), h('td', {class: 'mono', style: 'font-size:11.5px;color:var(--muted)'}, eventSummary(e))));
+  });
+  lg.appendChild(lb);
+  var more = EV.length > 80 ? h('button', {class: 'btn', type: 'button', 'aria-pressed': String(S.all === '1'), onclick: function () { go({all: S.all === '1' ? '' : '1', scroll: S.scroll}); }}, S.all === '1' ? 'First 80' : 'All ' + EV.length) : null;
+  var lw = frame('Ledger', EV.length + ' events', h('div', {class: 'logw'}, lg), more); lw.className += ' wide';
+  g.appendChild(lw);
+  return h('div', null, sum, g);
+}
+
+/* ---------- main ---------- */
+var app = document.getElementById('app');
+function renderAll(keepScroll) {
+  var sy = window.scrollY;
+  clear(app);
+  app.appendChild(header()); app.appendChild(tabs());
+  var main = h('main', {id: 'content'});
+  main.appendChild({timeline: timelineView, record: recordView, document: documentView, scorecard: scorecardView}[S.view]());
+  app.appendChild(main);
+  document.title = runName + ' · PowerConsensus record';
+  if (keepScroll) window.scrollTo(0, sy);
+}
+var restoring = true;
+document.documentElement.setAttribute('data-eff', 'light');
+renderAll();
+if (S.scroll) window.scrollTo(0, +S.scroll);
+setTimeout(function () { restoring = false; }, 500);
+window.addEventListener('scroll', function () { if (restoring) return; S.scroll = String(Math.round(window.scrollY)); schedHash(); });
+window.addEventListener('hashchange', function () { var n = parseHash(); if (JSON.stringify(n) !== JSON.stringify(S)) { S = n; if (['timeline', 'record', 'document', 'scorecard'].indexOf(S.view) < 0) S.view = 'timeline'; renderAll(); } });
+var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (S.view === 'timeline') renderAll(true); }, 200); });
+if (RUNNING) {
+  setInterval(function () { S.scroll = String(Math.round(window.scrollY)); writeHash(); location.reload(); }, 5000);
+}
+})();
+</script>
+</body>
+</html>

@@ -4,9 +4,9 @@
 and record every run. See [docs/DESIGN.md](docs/DESIGN.md).
 
 **First question:** would one author plus one reviewer (B1) have done as well as the
-full the earlier run procedure (B2), for less?
+full procedure, for less?
 
-**Stack:** Python 3.10+, PowerSpawn (its public MCP tools), git, a single-file HTML
+**Stack:** Python 3.11+, PowerSpawn (its public MCP tools), git, a single-file HTML
 Recorder. No heavy dependencies.
 
 ---
@@ -22,39 +22,40 @@ Recorder. No heavy dependencies.
 ## v0.1 — Run and record
 
 ### v0.1.0 — Runner, ledger, Recorder
-**Goal:** a real B1 run on the first bench case finishes without the owner, and its record.html opens offline showing every turn, prompt and reply.
-- [ ] Spawner interface: PowerSpawn (subprocess, public tools) and fake (canned replies)
-- [ ] Kit: run folder, per-author working folders, status.md, models.md, git tag per step
-- [ ] Templates: setup, draft, review, revise; programs B0 and B1
-- [ ] Ledger (`events.jsonl`), row diff, cost (reported, else turn time × rate, marked ~)
-- [ ] Questions and rulings (`pcons rule`), crash resume (`pcons resume`)
-- [ ] Recorder: header, Timeline, Record; live by reload; light and dark
-- [ ] CI green on the fake spawner; live check: one Agent Board card per turn
+**Goal:** the whole procedure runs from one command, without the owner, and its record.html opens offline showing every turn, prompt and reply.
+- [x] Spawner interface: PowerSpawn (stdio MCP, public tools, resumed sessions) and fake (canned replies)
+- [x] Kit: run repository, per-author working folders, status.md, models.md, git tag per step
+- [x] Mechanics as code with tests: relabel, Borda, apply edits word for word, document checks, locators, row diff
+- [x] Steps: setup, draft, rank, check, return, proposals, ballot, outside, repair, hook:<name>, poll, handover
+- [x] Ledger (`events.jsonl`), cost (reported, else estimated and marked ~), budget stops, crash resume
+- [x] `pcons run | resume | status | preflight | selftest`; synthetic example `examples/case-mini`
+- [x] Recorder: header, Timeline, Record, Document, Scorecard; live by reload; light and dark; final state after handover
+- [x] Templates and Recorder shipped as package data, so a git install works outside a clone
+- [x] CI green on the fake spawner (Linux and Windows); release on merge
+- [x] Preflight against real PowerSpawn: Claude CLI answers and resumes
 
 ## v0.2 — Bench
 
-### v0.2.0 — Bench and the first answer
-**Goal:** B0 ×3, B1 ×3 and B2 in log.md on one key version, with a one-page answer.
+### v0.2.0 — Baselines and the first answer
+**Goal:** B0 ×3, B1 ×3 and a full run in log.md on one key version, with a one-page answer.
+- [ ] Programs with one author (B0, B1: author, reviewer, revise); today a run needs two authors
 - [ ] `pcons case freeze`, `key draft`, `key approve`, `import`
-- [ ] `pcons score`: the recipe's nine fields plus turns, size; judge noise; canary scan
+- [ ] `pcons score`: the nine scorecard fields plus turns, size; judge noise; canary scan
 - [ ] `pcons compare`, `pcons decide`, `log.md`
-- [ ] Recorder: Document and Scorecard views; site screenshots from real runs
 
-## v0.3 — Layers L1 and L2
+## v0.3 — Measure the layers
 
-### v0.3.0 — Drafts, ranking, source check
-**Goal:** L1 and L2 each have a scorecard and a keep/drop line in log.md.
-- [ ] Templates rank and return; relabel, Borda, base, locator check
-- [ ] `--extend` runs; every tagged version scored
-
-## v0.4 — Layers L3 and L4
-
-### v0.4.0 — Proposals, votes, outside check
-**Goal:** L3 and L4 each have a scorecard and a keep/drop line; log.md states where the procedure ends.
-- [ ] Port the owner's `apply_cells.py` and `check_doc.py` with their tests
-- [ ] Templates inventory, proposals, ballot, approval, repair; outside check
+### v0.3.0 — Keep or drop each layer
+**Goal:** L1 to L4 each have a scorecard and a keep/drop line; log.md states where the procedure ends.
+- [ ] Every tagged version scored; `--extend` runs
 - [ ] Planted-defect fixture; errors introduced split by origin
+
+## v0.4 — Control
+
+### v0.4.0 — Stop, rulings
+**Goal:** a run can be stopped cleanly, and authors can ask the owner.
 - [ ] `terminate_agent` in PowerSpawn; `pcons stop`
+- [ ] Questions and rulings (`pcons rule`), shown in the Recorder
 - [ ] Recorder: row history with proposals, ballots, apply and checks
 
 ## v0.5 — The loop
@@ -72,8 +73,8 @@ Recorder. No heavy dependencies.
 | Version | Title | Status |
 |---|---|---|
 | v0.0.1 | Design, repository, site | done |
-| v0.1.0 | Runner, ledger, Recorder | todo |
-| v0.2.0 | Bench and the first answer | todo |
-| v0.3.0 | Drafts, ranking, source check | todo |
-| v0.4.0 | Proposals, votes, outside check | todo |
+| v0.1.0 | Runner, ledger, Recorder | done |
+| v0.2.0 | Baselines and the first answer | todo |
+| v0.3.0 | Keep or drop each layer | todo |
+| v0.4.0 | Stop, rulings | todo |
 | v0.5.0 | Second case and promotion | todo |
