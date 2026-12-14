@@ -82,6 +82,14 @@ def collect(facilitator_dir: Path, run_dir: Path) -> dict:
             scorecard = json.loads(sc.read_text(encoding="utf-8"))
         except ValueError:
             scorecard = None
+    bench = []
+    bd = facilitator_dir / "bench"
+    if bd.is_dir():
+        for f in sorted(bd.glob("score-*.json")):
+            try:
+                bench.append(json.loads(f.read_text(encoding="utf-8")))
+            except ValueError:
+                pass
     labels = None
     lb = facilitator_dir / "record" / "labels.json"
     if lb.exists():
@@ -91,7 +99,8 @@ def collect(facilitator_dir: Path, run_dir: Path) -> dict:
             labels = None
     first = events[0] if events else {}
     return {"run": first.get("run") or facilitator_dir.name.replace("-facilitator", ""), "events": events,
-            "files": files, "docs": docs, "scorecard": scorecard, "labels": labels}
+            "files": files, "docs": docs, "scorecard": scorecard, "labels": labels,
+            "bench": bench}
 
 
 def _font(name: str) -> str:

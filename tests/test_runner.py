@@ -9,7 +9,7 @@ from powerconsensus.cli import main
 
 ROOT = Path(__file__).resolve().parent.parent
 CASE = ROOT / "examples" / "case-mini"
-PROGRAM = CASE / "program.toml"
+PROGRAM = CASE / "programs" / "L4.toml"
 FAKE = CASE / "fake"
 
 
@@ -85,7 +85,7 @@ def test_end_to_end(tmp_path, capsys):
     for s in starts.values():
         data = (runs / f"{run}-facilitator" / s["prompt_file"]).read_bytes()
         assert hashlib.sha256(data).hexdigest() == s["prompt_sha256"]
-        assert data.decode("utf-8").splitlines()[0].startswith(f"consensus mini {s['actor']} ")
+        assert data.decode("utf-8").splitlines()[0].startswith(f"consensus L4 {s['actor']} ")
     # the draft needed a fix turn, the rank needed a retry, the judge ran in two chunks
     labels = [(e["actor"], e["label"], e["attempt"]) for e in starts.values()]
     assert ("claude", "fix", 1) in labels and ("grok", "rank", 2) in labels

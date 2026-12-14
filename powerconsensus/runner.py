@@ -22,6 +22,7 @@ from .kit import (Paths, copy_back, git, git_init, git_step, hash_tree, read_tex
                   sync_in, write_text)
 from .ledger import Ledger, now_iso
 from .mechanics import Change, Doc, Row
+from .spawner import StopRequested, TurnResult
 
 TEMPLATES = Path(__file__).resolve().parent / "templates"
 
@@ -78,6 +79,19 @@ class Runner:
         for e in self.ledger.find("fault", reason="author_out"):
             self.out_authors[e["actor"]] = e.get("detail", "")
         self.spawner.on_fault = self._spawner_fault
+        self.spawner.stop_check = self.stop_requested
+
+    # ------------------------------------------------------------------ stop (pcons stop)
+    @property
+    def stop_file(self) -> Path:
+        return self.paths.facilitator / "STOP"
+
+    def stop_requested(self):
+        """The reason the owner gave with `pcons stop`, or None."""
+        f = self.stop_file
+        if not f.exists():
+            return None
+        return read_text(f).strip() or "stopped by the owner"
 
     # ------------------------------------------------------------------ small helpers
     @property
@@ -87,6 +101,14 @@ class Runner:
     @property
     def repo(self) -> Path:
         return self.paths.repo
+
+    @property
+    def min_authors(self) -> int:
+        """A one-author program (baselines B0, B1) runs with its author; a group needs two."""
+        return 1 if len(self.program.authors) == 1 else 2
+
+    def too_few(self) -> str:
+        return "the author is out" if self.min_authors == 1 else "fewer than two authors remain"
 
     def active(self) -> list:
         return [a for a in self.program.authors if a.name not in self.out_authors]
@@ -134,8 +156,8 @@ class Runner:
         self.out_authors[actor.name] = reason
         self.ledger.write(self.cur_step, "fault", actor=actor.name, reason="author_out", detail=reason)
         self.say(self.cur_step, actor.name, f"out of the run: {reason[:100]}")
-        if len(self.active()) < 2:
-            raise RunStop("fault", "authors", 2, "fewer than two authors remain")
+        if len(self.active()) < self.min_authors:
+            raise RunStop("fault", "authors", 2, self.too_few())
 
     # ------------------------------------------------------------------ cost, wall time, budget
     def cost_summary(self) -> dict:
@@ -260,8 +282,10 @@ class Runner:
 
     # ------------------------------------------------------------------ turns
     def _prior_end(self, step, actor, label, attempt):
+        """The recorded end of this turn; a turn cut short by pcons stop does not count (it runs again)."""
         for e in self.ledger.find("turn.end", step=step, actor=actor, label=label, attempt=attempt):
-            return e
+            if not str(e.get("error") or "").startswith("stopped:"):
+                return e
         return None
 
     def _consume(self, s: Slot, ok: bool, text: str, error, end_seq: int) -> None:
@@ -302,7 +326,13 @@ class Runner:
                               "Do the step again and reply in exactly the requested format.\n"
                 started.append((s, self._start_turn(s, prompt, attempt)))
             if started:
-                results = self.spawner.wait([h for _, h in started])
+                try:
+                    results = self.spawner.wait([h for _, h in started])
+                except StopRequested as e:
+                    for s, h in started:  # the record shows each interrupted turn
+                        self._end_turn(s, h, TurnResult(False, "", f"stopped: {e}", started=h.started,
+                                                        ended=now_iso(), agent_id=h.agent_id), attempt)
+                    raise RunStop("stopped", "stopped", 4, str(e)) from None
                 for s, h in started:
                     self._end_turn(s, h, results[s.actor.name], attempt)
                 self.write_status()
@@ -1153,8 +1183,11 @@ class Runner:
                     if step == self.until:
                         break
                     continue
-                if step != "setup" and len(self.active()) < 2:
-                    raise RunStop("fault", "authors", 2, "fewer than two authors remain")
+                why = self.stop_requested()
+                if why:
+                    raise RunStop("stopped", "stopped", 4, why)
+                if step != "setup" and len(self.active()) < self.min_authors:
+                    raise RunStop("fault", "authors", 2, self.too_few())
                 self.cur_step = step
                 self.step_skip = None
                 self.ledger.write(step, "step.start")
@@ -1183,6 +1216,11 @@ class Runner:
             return 0
         except RunStop as s:
             self.cur_step = self.cur_step or "setup"
+            if s.reason == "stopped":
+                self.ledger.write(self.cur_step, "note", text=f"stopped by the owner: {s.detail}")
+                self.out(f"STOPPED by the owner: {s.detail}. Continue with pcons resume.")
+                self.finish("stopped")
+                return s.code
             if s.reason != "budget":
                 self.ledger.write(self.cur_step, "fault", reason=s.reason, detail=s.detail)
             self.out(f"STOPPED: {s.reason} {s.detail}")

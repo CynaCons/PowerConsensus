@@ -17,7 +17,7 @@ CASE = ROOT / "examples" / "case-mini"
 @pytest.fixture(scope="module")
 def example_run(tmp_path_factory):
     runs = tmp_path_factory.mktemp("runs")
-    code = main(["run", "--case", str(CASE), "--program", str(CASE / "program.toml"), "--runs", str(runs),
+    code = main(["run", "--case", str(CASE), "--program", str(CASE / "programs" / "L4.toml"), "--runs", str(runs),
                  "--fake", str(CASE / "fake")])
     assert code == 0
     fac = next(p for p in runs.iterdir() if p.name.endswith("-facilitator"))

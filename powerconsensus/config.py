@@ -102,6 +102,10 @@ class Program:
         return self.authors + self.judges + self.checkers
 
 
+# Steps that only make sense with several authors (they vote or propose to each other).
+GROUP_STEPS = ("proposals", "ballot", "outside", "repair", "poll")
+
+
 def _actors(items, role) -> list:
     out = []
     for a in items:
@@ -135,4 +139,11 @@ def load_program(path) -> Program:
     names = [a.name for a in prog.all_actors()]
     if len(set(names)) != len(names):
         raise ConfigError("actor names must be unique")
+    if not prog.authors:
+        raise ConfigError("a program needs at least one author")
+    if len(prog.authors) == 1:
+        group = [s for s in steps if s in GROUP_STEPS]
+        if group:
+            raise ConfigError(f"steps {', '.join(group)} need at least two authors; a one-author program "
+                              "(B0, B1) uses setup, draft, rank, check, return, hooks and handover")
     return prog

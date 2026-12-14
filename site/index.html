@@ -171,12 +171,12 @@
 <section class="pt-hero">
   <div class="pt-wrap">
     <div class="pt-hero-title">
-      <p class="pt-kicker">v0.1 · MIT · local first</p>
+      <p class="pt-kicker">v0.2 · MIT · local first</p>
       <h1 class="pt-display">PowerConsensus: many agents, <em>one document</em>, on the record.</h1>
     </div>
     <div class="pt-hero-copy">
       <p class="pt-lede">Authors and judges from different vendors write, rank, check and vote their way to one document through PowerSpawn. Code does every mechanical step. A test bench measures what each layer of the procedure adds against cheap baselines, and the Recorder shows the whole run as a timeline, a verbatim record and a row-by-row audit trail.</p>
-      <p class="pt-lede" style="margin-top:12px"><strong>v0.1: the runner and the Recorder work.</strong> Install it from GitHub with pip and try the bundled example with <code>pcons run --fake</code>: <a href="https://github.com/CynaCons/PowerConsensus#quick-start">quick start</a>. The bench that answers the first question (would one author plus one reviewer have done as well, for less?) comes in 0.2.</p>
+      <p class="pt-lede" style="margin-top:12px"><strong>v0.2: run, stop, score and compare.</strong> Install it from GitHub with pip and try the bundled example with <code>pcons run --fake</code>: <a href="https://github.com/CynaCons/PowerConsensus#quick-start">quick start</a>. The first question (would one author plus one reviewer have done as well, for less?) is answered by real runs in 0.3.</p>
     </div>
     <div class="pt-hero-figure" id="run">
       <div class="wk" aria-label="How a run proceeds, round by round">
@@ -233,7 +233,7 @@
         <img class="pt-dark-only" src="assets/recorder-record-dark.png" alt="Recorder Record: every turn listed by step on the left, the selected turn's prompt and reply verbatim on the right" loading="lazy">
         <figcaption><b>Record.</b> Every prompt and reply verbatim, with its hash, step tag and cost.</figcaption>
       </figure>
-      <p class="mocknote">Captured from the Recorder of a real v0.1 run of the bundled example (<code>examples/case-mini</code>), driven by the fake spawner, so times and costs are zero.</p>
+      <p class="mocknote">Captured from the Recorder of a real run of the bundled example (<code>examples/case-mini</code>), driven by the fake spawner, so times and costs are zero.</p>
     </div>
   </div>
 </section>
@@ -255,13 +255,18 @@
     <div class="pt-section-head">
       <p class="pt-kicker">The bench</p>
       <h2 class="pt-display">The same scorecard, every time.</h2>
-      <p class="pt-lede">The recipe's nine fields, plus three that are always known: turns, size (so "better" cannot just mean "longer"), and planted defects caught.</p>
+      <p class="pt-lede">Every run is scored against an answer key you write and no agent sees, with the same fields every time, and one row per scored output goes into <code>log.md</code>.</p>
     </div>
     <div class="score" id="scorelist"></div>
+    <figure class="shot" style="margin-top:28px">
+      <img class="pt-light-only" src="assets/recorder-key-light.png" alt="Recorder Scorecard against the answer key: 15 of 15 correct, and per version the rows each step fixed" loading="lazy">
+      <img class="pt-dark-only" src="assets/recorder-key-dark.png" alt="Recorder Scorecard against the answer key: 15 of 15 correct, and per version the rows each step fixed" loading="lazy">
+      <figcaption><b>Against the answer key.</b> The example run after <code>pcons score</code>: each version's correct rows, and the rows each step fixed. A row a step broke would show in rust.</figcaption>
+    </figure>
     <div class="pt-grid pt-grid-3" style="margin-top:28px">
-      <div class="pt-card"><h3>Judges as instruments</h3><p>Each coverage verdict is one key item with a quoted passage, and code checks the quote is really in the output. Pairwise preference is asked in both orders; a verdict that flips with the order is a tie. Judges are pinned to exact model ids, and a single author's output is judged by another vendor.</p></div>
-      <div class="pt-card"><h3>Noise before comparisons</h3><p>The first output is scored twice. The number of item verdicts that differ is printed on every comparison: a smaller difference is no difference. <code>compare</code> lists items gained and lost (<code>+2: K-017, K-031; −0</code>), never averages. Ties go to the cheaper variant.</p></div>
-      <div class="pt-card"><h3>Keeping the key secret</h3><p>The key is never copied into a run or working folder, and the log holds item numbers, not text. Authors work in their own folders, holding only what the step allows. A canary string and the key's item numbers are searched for after every turn; a hit marks the run contaminated.</p></div>
+      <div class="pt-card"><h3>Code scores first (0.2)</h3><p><code>pcons score</code> checks every row of the document against the answer key: correct, wrong, unknown or missing, whether its locator resolves, and which step fixed or broke it. No agent is involved, so there is no judge noise. Judge-read claim support and blind preference come in 0.4.</p></div>
+      <div class="pt-card"><h3>Spread before comparisons</h3><p><code>pcons compare</code> puts two variants side by side from <code>log.md</code>: mean, lowest and highest of each field over their runs. A difference inside the spread of the runs is no difference, and ties go to the cheaper variant. <code>pcons decide</code> writes the keep or drop line under the numbers.</p></div>
+      <div class="pt-card"><h3>Keeping the key secret</h3><p>The key lives outside the case's inputs and is never copied into a run; a key inside a run is refused. It can carry a canary string: a run whose prompts or replies contain it is marked contaminated and must be thrown away.</p></div>
     </div>
   </div>
 </section>
@@ -384,13 +389,13 @@ const L=[
  ['L3','<strong>Inventory, whole-unit proposals, one vote</strong>, applied word for word by <code>apply_cells</code> and checked by <code>check_doc</code>.','Does the vote add coverage without losing source fidelity? (In an earlier run, coverage rose and fidelity fell.)',0],
  ['L4','<strong>Outside check</strong> by an unused vendor before approval; approval vote; one repair vote.','Does the outside check catch regressions the vote let through, and does the repair fix them?',0]];
 document.getElementById('layerlist').innerHTML=L.map(x=>`<div class="layer${x[3]?' base':''}"><b class="id">${x[0]}</b><p>${x[1]}</p><p>${x[2]}</p></div>`).join('');
-const S=[['Coverage','Required key items present / required. A fresh judge quotes the passage; code verifies the quote.'],['Claim support','Locators that state their claim / locators checked. Code opens each; a judge reads.'],['Known errors carried','Key errors still in the output.'],['Errors introduced','New wrong or unsupported statements, by origin: author, adopted proposal, facilitator.'],['Blind preference','Rubric and overall vs the named baseline. 3 judges, 3 vendors, both orders.'],['Open items','Left for you to decide.'],['Cost','USD from PowerSpawn; estimated from turn time where the CLI reports none, shown with ~.'],['Duration · your time','Wall time first spawn to handover; minutes between questions and your rulings.'],['Turns · size · planted defects','Added: always known, exposes padding, tests the checkers.']];
+const S=[['Coverage','Key rows the document answers (value not unknown) / key rows. Code.'],['Correct','Key rows whose value is the key\'s value or an accepted alternative / key rows. Code.'],['Wrong','Errors carried into the output: answered with another value, listed by row.'],['Claim support','Answered rows whose locator resolves to real source lines. Code opens each; a judge reading them comes in 0.4.'],['Fixed and broke','Per version, the rows each step made correct or made wrong: errors introduced, by origin.'],['Unknown · missing','Rows left unknown, and key rows the document lost.'],['Cost','USD from PowerSpawn; estimated from turn time where the CLI reports none, shown with ~.'],['Turns · time','From the ledger: agent turns and wall time from the first turn to the handover.'],['Clean','No canary of the key in any prompt or reply. A contaminated run is thrown away.']];
 document.getElementById('scorelist').innerHTML=S.map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
 const REL=[
- ['0.1','Run and record (released)','The whole procedure as code: setup, drafts, relabel and Borda rank, source check and return, proposals, ballot with word-for-word apply and document checks, outside check, repair, closing poll, handover. Crash resume from the ledger, preflight of every provider through PowerSpawn, a fake spawner for CI, and the Recorder with Timeline, Record, Document and Scorecard.','A run of the example finishes from one command and its record.html opens offline showing every turn, prompt and reply.'],
- ['0.2','Bench and the first answer','Baselines B0 and B1 (one author), case freeze, answer key draft and approval, scoring with judge noise, compare and decide, <code>log.md</code>, canary scan.','B0 ×3, B1 ×3 and a full run are in log.md on one key version, with a one-page answer to the first question.'],
- ['0.3','Measure the layers','Every tagged version scored; runs extend runs; a keep or drop line for each layer.','L1 to L4 each have a scorecard and a keep/drop line, and log.md states where the procedure ends.'],
- ['0.4','Control','<code>terminate_agent</code> in PowerSpawn and <code>pcons stop</code>; rulings from the Recorder; planted-defect fixture.','A run can be stopped cleanly and every planted defect is caught or reported.'],
+ ['0.1','Run and record (released)','The whole procedure as code: setup, drafts, relabel and Borda rank, source check and return, proposals, ballot with word-for-word apply and document checks, outside check, repair, closing poll, handover. Crash resume, preflight, a fake spawner for CI, and the Recorder with Timeline, Record, Document and Scorecard.','A run of the example finishes from one command and its record.html opens offline showing every turn, prompt and reply.'],
+ ['0.2','Bench and stop (released)','One-author baselines B0 and B1; <code>pcons stop</code> through PowerSpawn\'s new <code>terminate_agent</code>; answer keys with a canary; <code>pcons score</code>, <code>compare</code> and <code>decide</code>; <code>log.md</code>; the score in the Recorder.','B0, B1 and the full procedure are run, scored and compared from the command line, and a run can be stopped and resumed.'],
+ ['0.3','Measure the layers','Real runs on a real case: B0, B1 and the full procedure three times each; every tagged version scored; L1 to L3 programs.','log.md answers "is B1 enough?" and holds a keep or drop line for each layer.'],
+ ['0.4','Ask the owner','Questions and rulings; judge-read claim support with measured judge noise; blind preference; planted-defect fixture.','Authors can ask, and every planted defect is caught or reported.'],
  ['0.5','The loop','Second case, promotion of kept changes, real runs fed into the bench, MCP server for a coordinator agent.','One kept change has been promoted after holding on the second case.']];
 document.getElementById('rellist').innerHTML=REL.map(x=>`<div><b>${x[0]}</b><div><h3>${x[1]}</h3><p>${x[2]}</p></div><div><em>Done when</em><p>${x[3]}</p></div></div>`).join('');
 }

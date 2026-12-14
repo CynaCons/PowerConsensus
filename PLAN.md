@@ -32,31 +32,34 @@ Recorder. No heavy dependencies.
 - [x] Recorder: header, Timeline, Record, Document, Scorecard; live by reload; light and dark; final state after handover
 - [x] Templates and Recorder shipped as package data, so a git install works outside a clone
 - [x] CI green on the fake spawner (Linux and Windows); release on merge
-- [x] Preflight against real PowerSpawn: Claude CLI answers and resumes
+- [x] Preflight against real PowerSpawn (corrected in 0.2: the CLI here was not signed in)
 
-## v0.2 — Bench
+## v0.2 — Bench and stop
 
-### v0.2.0 — Baselines and the first answer
-**Goal:** B0 ×3, B1 ×3 and a full run in log.md on one key version, with a one-page answer.
-- [ ] Programs with one author (B0, B1: author, reviewer, revise); today a run needs two authors
-- [ ] `pcons case freeze`, `key draft`, `key approve`, `import`
-- [ ] `pcons score`: the nine scorecard fields plus turns, size; judge noise; canary scan
-- [ ] `pcons compare`, `pcons decide`, `log.md`
+### v0.2.0 — Baselines, stop, scoring
+**Goal:** B0, B1 and the full procedure can be run, stopped, scored against an answer key and compared from the command line.
+- [x] One-author programs (B0: draft; B1: draft, source check by another vendor, one revision); group steps refused with one author
+- [x] `terminate_agent` in PowerSpawn (1.17.0); `pcons stop`, state `stopped`, `resume` re-runs the interrupted turns
+- [x] Answer key format (value, accepted alternatives, canary) outside `inputs/`; a key inside the run is refused
+- [x] `pcons score`: coverage, correct, wrong, unknown, missing, claim support (locators), fixed/broke per version, cost, turns, time; contamination by canary
+- [x] `pcons compare` (mean and spread per variant, differences inside the spread are none), `pcons decide`, `log.md`
+- [x] Recorder: "Against the answer key" in the Scorecard; state `stopped`
+- [x] Preflight counts an actor as working only when it gives the requested answer
 
 ## v0.3 — Measure the layers
 
-### v0.3.0 — Keep or drop each layer
-**Goal:** L1 to L4 each have a scorecard and a keep/drop line; log.md states where the procedure ends.
-- [ ] Every tagged version scored; `--extend` runs
-- [ ] Planted-defect fixture; errors introduced split by origin
+### v0.3.0 — Real runs and the first answer
+**Goal:** B0 ×3, B1 ×3 and L4 ×3 on a real case and one key version, with a one-page answer to "is B1 enough?" and a keep/drop line per layer.
+- [ ] Real runs on the owner's machine (needs signed-in CLIs)
+- [ ] L1, L2, L3 programs; every tagged version scored; `--extend` runs
 
-## v0.4 — Control
+## v0.4 — Ask the owner
 
-### v0.4.0 — Stop, rulings
-**Goal:** a run can be stopped cleanly, and authors can ask the owner.
-- [ ] `terminate_agent` in PowerSpawn; `pcons stop`
+### v0.4.0 — Questions, rulings, judged support
+**Goal:** authors can ask the owner, and claim support is read by a judge as well as resolved by code.
 - [ ] Questions and rulings (`pcons rule`), shown in the Recorder
-- [ ] Recorder: row history with proposals, ballots, apply and checks
+- [ ] Judge-read claim support with judge noise; blind preference
+- [ ] Planted-defect fixture; Recorder row history with proposals, ballots, apply and checks
 
 ## v0.5 — The loop
 
@@ -74,7 +77,7 @@ Recorder. No heavy dependencies.
 |---|---|---|
 | v0.0.1 | Design, repository, site | done |
 | v0.1.0 | Runner, ledger, Recorder | done |
-| v0.2.0 | Baselines and the first answer | todo |
-| v0.3.0 | Keep or drop each layer | todo |
-| v0.4.0 | Stop, rulings | todo |
+| v0.2.0 | Baselines, stop, scoring | done |
+| v0.3.0 | Real runs and the first answer | todo |
+| v0.4.0 | Questions, rulings, judged support | todo |
 | v0.5.0 | Second case and promotion | todo |

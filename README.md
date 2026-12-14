@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 0.1" src="https://img.shields.io/badge/version-0.1-62700f">
+  <img alt="Version 0.1" src="https://img.shields.io/badge/version-0.2-62700f">
   <a href="https://github.com/CynaCons/PowerConsensus/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/CynaCons/PowerConsensus/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-14181A"></a>
 </p>
@@ -32,18 +32,26 @@ pip install "powerconsensus[powerspawn] @ git+https://github.com/CynaCons/PowerC
 
 # no agents needed: canned replies, the whole procedure, a Recorder at the end
 git clone https://github.com/CynaCons/PowerConsensus && cd PowerConsensus
-pcons run --case examples/case-mini --program examples/case-mini/program.toml \
+pcons run --case examples/case-mini --program examples/case-mini/programs/L4.toml \
           --runs ./runs --fake examples/case-mini/fake --name demo
 # open runs/demo-facilitator/record/record.html
 
+# score it against the answer key, and compare with the one-author baseline
+pcons score --run demo --runs ./runs --key examples/case-mini/key/key.md --log ./bench-log.md
+pcons run --case examples/case-mini --program examples/case-mini/programs/B1.toml \
+          --runs ./runs --fake examples/case-mini/fake --name b1
+pcons score --run b1 --runs ./runs --key examples/case-mini/key/key.md --log ./bench-log.md
+pcons compare --log ./bench-log.md B1 L4
+
 # with real agents through PowerSpawn: check every author, judge and checker first
-pcons preflight --program examples/case-mini/program.toml --runs ./runs
-pcons run --case examples/case-mini --program examples/case-mini/program.toml --runs ./runs
+pcons preflight --program examples/case-mini/programs/L4.toml --runs ./runs
+pcons run --case examples/case-mini --program examples/case-mini/programs/L4.toml --runs ./runs --name real
+pcons stop --run real --runs ./runs          # any time; pcons resume continues
 ```
 
-**v0.1** runs the whole procedure and records it. The bench that measures what
-each layer adds (scoring, baselines with one author) comes in 0.2; see [PLAN.md](PLAN.md).
-Agents: read [AGENTS.md](AGENTS.md) Part 1.
+**v0.2** runs the whole procedure or a one-author baseline, records it, stops it on
+request, and scores it against an answer key so variants can be compared; see
+[PLAN.md](PLAN.md). Agents: read [AGENTS.md](AGENTS.md) Part 1.
 
 ## Why PowerConsensus
 
@@ -95,7 +103,11 @@ PowerConsensus runs the procedure **and measures it**:
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/recorder-document-dark.png">
   <img alt="Recorder Document: versions V0 to V2 and the rows each changed" src="docs/assets/recorder-document-light.png" width="100%">
 </picture>
-<p align="center"><sub>Captured from the Recorder of the bundled example run (fake spawner, so times and costs are zero): Timeline, Record, Document.</sub></p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/recorder-key-dark.png">
+  <img alt="Recorder Scorecard against the answer key: 15 of 15 correct, and per version the rows each step fixed" src="docs/assets/recorder-key-light.png" width="100%">
+</picture>
+<p align="center"><sub>Captured from the Recorder of the bundled example run (fake spawner, so times and costs are zero): Timeline, Record, Document, and the Scorecard after <code>pcons score</code>.</sub></p>
 
 ## The procedure, in layers
 
@@ -118,9 +130,9 @@ ties go to the cheaper variant.
 | Release | You get |
 |---|---|
 | **0.1 Run and record** (released) | The whole procedure (L1 to L4) from one command, crash resume, preflight, and the Recorder with Timeline, Record, Document and Scorecard |
-| 0.2 Bench | Baselines with one author (B0, B1), answer key, scorecards, bench log, the answer to "is B1 enough?" |
-| 0.3 Measure the layers | Every version scored, a keep or drop line for each layer |
-| 0.4 Control | `pcons stop` (needs `terminate_agent` in PowerSpawn), questions and rulings |
+| **0.2 Bench and stop** (released) | Baselines with one author (B0, B1), `pcons stop`, answer keys with a canary, `pcons score`, `compare`, `decide`, the bench log, scores in the Recorder |
+| 0.3 Measure the layers | Real runs on a real case: B0, B1 and L4 ×3 each, a keep or drop line for each layer, the answer to "is B1 enough?" |
+| 0.4 Ask the owner | Questions and rulings, judge-read claim support, planted-defect fixture |
 | 0.5 The loop | Second case, promotion of kept changes, real runs feeding the bench, MCP server |
 
 ## Part of the Power tools

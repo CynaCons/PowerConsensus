@@ -36,7 +36,14 @@ jobs:
         shell: bash
         run: |
           cd "$RUNNER_TEMP"
-          pcons run --case "$GITHUB_WORKSPACE/examples/case-mini" --program "$GITHUB_WORKSPACE/examples/case-mini/program.toml" \
+          pcons run --case "$GITHUB_WORKSPACE/examples/case-mini" --program "$GITHUB_WORKSPACE/examples/case-mini/programs/L4.toml" \
             --runs runs --fake "$GITHUB_WORKSPACE/examples/case-mini/fake" --name demo
           pcons status --run demo --runs runs | grep -q "State: done"
           test -s runs/demo-facilitator/record/record.html
+          K="$GITHUB_WORKSPACE/examples/case-mini/key/key.md"
+          pcons run --case "$GITHUB_WORKSPACE/examples/case-mini" --program "$GITHUB_WORKSPACE/examples/case-mini/programs/B1.toml" \
+            --runs runs --fake "$GITHUB_WORKSPACE/examples/case-mini/fake" --name b1
+          pcons score --run demo --runs runs --key "$K" --log log.md
+          pcons score --run b1 --runs runs --key "$K" --log log.md
+          pcons compare --log log.md B1 L4 | tee compare.md
+          grep -q "Correct better for L4" compare.md
