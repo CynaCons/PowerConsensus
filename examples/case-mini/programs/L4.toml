@@ -1,4 +1,5 @@
-name = "mini"
+# The full procedure (L1 to L4): three authors from three vendors, a judge, an outside checker.
+name = "L4"
 seed = 20261213
 max_proposals = 25
 max_findings = 20

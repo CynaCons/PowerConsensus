@@ -45,7 +45,8 @@ button,input,select{font:inherit;color:inherit}
 .case{color:var(--muted);font-family:var(--mono);font-variation-settings:var(--code);font-size:13px}
 .chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--tool);color:var(--tool);border-radius:999px;padding:1px 12px;font-family:var(--mono);font-variation-settings:var(--code);font-size:13px;white-space:nowrap}
 .chip.wait,.chip.fault{border-color:var(--fault);color:var(--fault)}
-.chip.done{border-color:var(--rule);color:var(--ink)}
+.chip.done,.chip.stopped{border-color:var(--rule);color:var(--ink)}
+.chip.stopped i{background:transparent;border:1.5px solid currentColor;border-radius:1px}
 .chip i{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
 .chip.run i{animation:pulse 1.6s ease-in-out infinite}
 .totals{margin-left:auto;display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline;font-family:var(--mono);font-variation-settings:var(--code);font-size:13px;color:var(--muted)}
@@ -380,7 +381,7 @@ var yourTime = asks.reduce(function (x, a) { return x + a.dur; }, 0);
 var reported = 0, estimated = 0, anyEst = false;
 turns.forEach(function (t) { if (t.cost != null) reported += t.cost; else if (t.est) { estimated += t.cost2; anyEst = true; } });
 var wallS = endEv && typeof endEv.wall_s === 'number' ? endEv.wall_s : (RUNNING ? NOW : lastS);
-var stateKey = RUNNING ? (waiting ? 'wait' : 'run') : (endEv && endEv.state && endEv.state !== 'done' ? 'fault' : 'done');
+var stateKey = RUNNING ? (waiting ? 'wait' : 'run') : (endEv && endEv.state === 'stopped' ? 'stopped' : endEv && endEv.state && endEv.state !== 'done' ? 'fault' : 'done');
 var runName = D.run || (startEv && startEv.run) || (EV[0] && EV[0].run) || 'run';
 var faults = EV.filter(function (e) { return e.kind === 'fault'; });
 
@@ -538,7 +539,7 @@ document.addEventListener('keydown', function (e) {
 
 /* ---------- header ---------- */
 function header() {
-  var chipLabel = {run: 'running', wait: 'waiting for you', done: 'done', fault: 'fault'}[stateKey];
+  var chipLabel = {run: 'running', wait: 'waiting for you', done: 'done', fault: 'fault', stopped: 'stopped'}[stateKey];
   if (stateKey === 'fault' && endEv && endEv.state) chipLabel = 'fault · ' + endEv.state;
   var tot = [
     ['turns', String(turns.length)],
@@ -1063,6 +1064,19 @@ function scorecardView() {
   var colorFor = function (a) { return laneColor(a); };
   var sum = h('div', {class: 'note'}, turns.length + ' turns, ' + fmtDur(wallS) + ' wall time, cost ' + fmtMoney(reported + estimated, anyEst || (turns.length > 0 && reported === 0)) +
     (anyEst ? ' (' + fmtMoney(reported, false) + ' reported + ' + fmtMoney(estimated, true) + ' estimated from minutes at the median reported rate)' : '') + '.');
+  (D.bench || []).forEach(function (b) {
+    var pc = function (x) { return x == null ? '-' : Math.round(x * 100) + '%'; };
+    var bb = h('div', {class: 'pad'});
+    if (b.contaminated) bb.appendChild(h('div', {style: 'color:var(--fault);font-weight:600;margin-bottom:8px'}, 'Contaminated: the key\'s canary is in ' + (b.canary_hits || []).join(', ') + '. Throw this run away.'));
+    bb.appendChild(h('table', {class: 't'}, h('thead', null, h('tr', null, h('th', null, 'Correct'), h('th', null, 'Coverage'), h('th', {class: 'n'}, 'Wrong'), h('th', {class: 'n'}, 'Unknown'), h('th', {class: 'n'}, 'Missing'), h('th', null, 'Claim support'))),
+      h('tbody', null, h('tr', null, h('td', {class: 'mono'}, pc(b.accuracy) + ' (' + b.correct + '/' + b.key_rows + ')'), h('td', {class: 'mono'}, pc(b.coverage)), h('td', {class: 'n'}, b.wrong), h('td', {class: 'n'}, b.unknown), h('td', {class: 'n'}, b.missing), h('td', {class: 'mono'}, pc(b.support))))));
+    if ((b.wrong_rows || []).length) bb.appendChild(h('div', {class: 'mono', style: 'margin-top:8px;font-size:12.5px'}, b.wrong_rows.map(function (w) { return h('div', null, w.row + ': ' + w.value + ' (key: ' + w.expected + ')'); })));
+    var vt = h('table', {class: 't', style: 'margin-top:10px'}, h('thead', null, h('tr', null, h('th', null, 'Version'), h('th', null, 'Step'), h('th', {class: 'n'}, 'Correct'), h('th', {class: 'n'}, 'Wrong'), h('th', null, 'Fixed'), h('th', null, 'Broke'))),
+      h('tbody', null, (b.by_version || []).map(function (v) { return h('tr', null, h('td', {class: 'mono'}, v.version), h('td', {class: 'mono'}, v.step), h('td', {class: 'n'}, v.correct), h('td', {class: 'n'}, v.wrong), h('td', {class: 'mono'}, (v.fixed || []).join(', ') || '-'), h('td', {class: 'mono', style: (v.broke || []).length ? 'color:var(--fault)' : ''}, (v.broke || []).join(', ') || '-')); })));
+    bb.appendChild(vt);
+    bb.appendChild(h('div', {class: 'muted', style: 'margin-top:8px;font-size:12.5px'}, 'Version ' + b.version + ' against ' + b.key + ' (' + b.key_sha + '), ' + b.key_rows + ' rows. Scoring is ' + b.scoring + '.'));
+    g.appendChild(frame('Against the answer key', b.version + ' · ' + b.key_sha, bb));
+  });
   g.appendChild(frame('Per actor', turns.length + ' turns', h('div', null, statTable(groupBy('actor'), 'Actor', colorFor))));
   g.appendChild(frame('Per step', steps.length + ' steps', h('div', null, statTable(groupBy('step'), 'Step'))));
   var ps = propStats();

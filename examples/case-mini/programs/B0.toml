@@ -1,0 +1,25 @@
+# Baseline B0: one author writes once. Nothing else.
+name = "B0"
+seed = 20261213
+max_proposals = 25
+max_findings = 20
+questions = "never"
+check_chunk = 8
+powerspawn_cwd = "."
+steps = ["setup","draft","rank","hook:score","handover"]
+
+[budget]
+usd = 80
+turns = 60
+hours = 8
+
+[timeouts]
+draft = 2400
+default = 1200
+
+[[authors]]
+name = "codex"
+tool = "spawn_codex"
+vendor = "openai"
+model = "gpt-6.3-astra"
+

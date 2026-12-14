@@ -45,10 +45,19 @@ class Handle:
     board_used: bool = False
 
 
+class StopRequested(Exception):
+    """The owner asked the run to stop (pcons stop) while turns were running."""
+
+
 class Spawner:
     """start() begins a turn; wait() returns {actor name: TurnResult} for the given handles."""
 
     on_fault = None  # callable(reason, detail, actor)
+    stop_check = None  # callable() -> reason or None; checked while waiting
+    POLL_S = 10  # how often a wait looks for a stop request
+
+    def stop_reason(self):
+        return self.stop_check() if self.stop_check else None
 
     def fault(self, reason: str, detail: str, actor: str = "") -> None:
         if self.on_fault:
@@ -90,6 +99,9 @@ class FakeSpawner(Spawner):
         return h
 
     def wait(self, handles) -> dict:
+        why = self.stop_reason()
+        if why:
+            raise StopRequested(why)
         return {h.actor.name: h.result for h in handles}
 
 
@@ -254,7 +266,12 @@ class PowerSpawnSpawner(Spawner):
         limit = max(h.timeout or 3600 for h in pending)
         deadline = time.time() + 2 * limit + 600
         while pending and time.time() < deadline:
-            self._call("wait_for_agents", {"timeout": limit + 120})
+            why = self.stop_reason()
+            if why:
+                self.terminate(pending, why)
+                raise StopRequested(why)
+            # short waits, so a stop request is seen within POLL_S seconds
+            self._call("wait_for_agents", {"timeout": self.POLL_S if self.stop_check else limit + 120})
             still = []
             for h in pending:
                 r = self._call("result", {"agent_id": h.agent_id})
@@ -266,6 +283,16 @@ class PowerSpawnSpawner(Spawner):
         for h in pending:
             h.result = TurnResult(False, "", "gave up waiting for the agent", resumed=h.resumed,
                                   started=h.started, ended=now_iso(), agent_id=h.agent_id)
+
+    def terminate(self, handles: list, reason: str) -> None:
+        """Stop running agents through PowerSpawn's terminate_agent (PowerSpawn 1.17+)."""
+        if not self._takes("terminate_agent", "agent_id") or "terminate_agent" not in (self._schemas or {}):
+            self.fault("stop_unsupported", "this PowerSpawn has no terminate_agent; the agents keep running "
+                       "until their timeout (PowerSpawn 1.17 or later stops them)")
+            return
+        for h in handles:
+            if h.agent_id:
+                self._call("terminate_agent", {"agent_id": h.agent_id, "reason": f"pcons stop: {reason}"})
 
     def wait(self, handles) -> dict:
         self._wait_all(handles)

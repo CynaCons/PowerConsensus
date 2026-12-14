@@ -1,0 +1,32 @@
+# Baseline B1: one author, one review from another vendor (the source check), the author applies it once.
+name = "B1"
+seed = 20261213
+max_proposals = 25
+max_findings = 20
+questions = "never"
+check_chunk = 8
+powerspawn_cwd = "."
+steps = ["setup","draft","rank","check","return","hook:score","handover"]
+
+[budget]
+usd = 80
+turns = 60
+hours = 8
+
+[timeouts]
+draft = 2400
+default = 1200
+
+[[authors]]
+name = "codex"
+tool = "spawn_codex"
+vendor = "openai"
+model = "gpt-6.3-astra"
+
+[[judges]]
+name = "judge"
+tool = "spawn_copilot"
+vendor = "google"
+model = "gemini"
+embed = false
+
