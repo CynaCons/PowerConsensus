@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "powerconsensus"
+version = "0.1.0"
+description = "Several agents from different vendors agree on one document through a layered procedure."
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+powerspawn = ["mcp", "powerspawn @ git+https://github.com/CynaCons/PowerSpawn"]
+test = ["pytest"]
+
+[project.scripts]
+pcons = "powerconsensus.cli:main"
+
+[tool.setuptools]
+packages = ["powerconsensus"]
+
+[tool.setuptools.package-data]
+powerconsensus = ["templates/*.md", "templates/*.html", "templates/fonts/*.woff2"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

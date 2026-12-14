@@ -7,7 +7,8 @@
 </p>
 
 <p align="center">
-  <img alt="Status: in design" src="https://img.shields.io/badge/status-in%20design-62700f">
+  <img alt="Version 0.1" src="https://img.shields.io/badge/version-0.1-62700f">
+  <a href="https://github.com/CynaCons/PowerConsensus/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/CynaCons/PowerConsensus/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-14181A"></a>
 </p>
 
@@ -24,8 +25,25 @@
 </picture>
 <p align="center"><sub>Round 5 of a sample run, from the <a href="https://cynacons.github.io/PowerConsensus/#run">interactive walkthrough</a> on the website. Sample data.</sub></p>
 
-> **Status: in design.** There is nothing to install yet. The design is in
-> [docs/DESIGN.md](docs/DESIGN.md) and the release plan in [PLAN.md](PLAN.md).
+## Quick start
+
+```text
+pip install "powerconsensus[powerspawn] @ git+https://github.com/CynaCons/PowerConsensus"
+
+# no agents needed: canned replies, the whole procedure, a Recorder at the end
+git clone https://github.com/CynaCons/PowerConsensus && cd PowerConsensus
+pcons run --case examples/case-mini --program examples/case-mini/program.toml \
+          --runs ./runs --fake examples/case-mini/fake --name demo
+# open runs/demo-facilitator/record/record.html
+
+# with real agents through PowerSpawn: check every author, judge and checker first
+pcons preflight --program examples/case-mini/program.toml --runs ./runs
+pcons run --case examples/case-mini --program examples/case-mini/program.toml --runs ./runs
+```
+
+**v0.1** runs the whole procedure and records it. The bench that measures what
+each layer adds (scoring, baselines with one author) comes in 0.2; see [PLAN.md](PLAN.md).
+Agents: read [AGENTS.md](AGENTS.md) Part 1.
 
 ## Why PowerConsensus
 
@@ -66,10 +84,18 @@ PowerConsensus runs the procedure **and measures it**:
 ## The Recorder
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/recorder-mock-dark.png">
-  <img alt="Design mock of the Recorder: one lane per author, judge and you on a time axis, with the selected turn's prompt and reply below" src="docs/assets/recorder-mock-light.png" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/recorder-timeline-dark.png">
+  <img alt="Recorder Timeline: one lane per author, judge and checker, step columns from setup to handover" src="docs/assets/recorder-timeline-light.png" width="100%">
 </picture>
-<p align="center"><sub>Design mock with sample data. The Recorder ships in 0.1; this image will be replaced by a capture from a real run.</sub></p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/recorder-record-dark.png">
+  <img alt="Recorder Record: every turn by step, with the selected turn's prompt and reply verbatim" src="docs/assets/recorder-record-light.png" width="100%">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/recorder-document-dark.png">
+  <img alt="Recorder Document: versions V0 to V2 and the rows each changed" src="docs/assets/recorder-document-light.png" width="100%">
+</picture>
+<p align="center"><sub>Captured from the Recorder of the bundled example run (fake spawner, so times and costs are zero): Timeline, Record, Document.</sub></p>
 
 ## The procedure, in layers
 
@@ -91,10 +117,10 @@ ties go to the cheaper variant.
 
 | Release | You get |
 |---|---|
-| 0.1 Run and record | A B1 run from one command; the Recorder with Timeline and Record |
-| 0.2 Bench | Answer key, scorecards, bench log, the answer to "is B1 enough?"; Document and Scorecard views |
-| 0.3 L1 and L2 | Independent drafts, blind ranking, source check |
-| 0.4 L3 and L4 | Proposals, votes, mechanical apply, outside check; the full row-by-row audit trail |
+| **0.1 Run and record** (released) | The whole procedure (L1 to L4) from one command, crash resume, preflight, and the Recorder with Timeline, Record, Document and Scorecard |
+| 0.2 Bench | Baselines with one author (B0, B1), answer key, scorecards, bench log, the answer to "is B1 enough?" |
+| 0.3 Measure the layers | Every version scored, a keep or drop line for each layer |
+| 0.4 Control | `pcons stop` (needs `terminate_agent` in PowerSpawn), questions and rulings |
 | 0.5 The loop | Second case, promotion of kept changes, real runs feeding the bench, MCP server |
 
 ## Part of the Power tools
