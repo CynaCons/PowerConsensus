@@ -1,22 +1,27 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/CynaCons/PowerConsensus/main/site/family/marks/consensus.svg" width="72" height="72" alt="">
+</p>
+
 <h1 align="center">PowerConsensus</h1>
 
 <p align="center">
   <b>Many agents, one document, on the record.</b><br>
   Authors and judges from different vendors write, rank, check and vote their way to one document through PowerSpawn.<br>
-  A test bench measures what each step of the procedure adds. The Recorder shows every run as a timeline, a verbatim record and an audit trail.
+  A test bench measures what each step adds. The Recorder shows every run as a timeline, a verbatim record and an audit trail.
 </p>
 
 <p align="center">
-  <img alt="Version 0.1" src="https://img.shields.io/badge/version-0.2-62700f">
+  <a href="https://github.com/CynaCons/PowerConsensus/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/CynaCons/PowerConsensus?label=release&color=62700f"></a>
   <a href="https://github.com/CynaCons/PowerConsensus/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/CynaCons/PowerConsensus/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-14181A"></a>
+  <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-14181A">
+  <a href="https://github.com/CynaCons/PowerConsensus/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-14181A"></a>
 </p>
 
 <p align="center">
   <a href="https://cynacons.github.io/PowerConsensus/">Website</a> ·
   <a href="docs/DESIGN.md">Design</a> ·
   <a href="PLAN.md">Plan</a> ·
-  <a href="AGENTS.md">AGENTS.md</a>
+  <a href="AGENTS.md">For agents: AGENTS.md</a>
 </p>
 
 <picture>
@@ -137,21 +142,23 @@ ties go to the cheaper variant.
 
 ## Part of the Power tools
 
+PowerConsensus is one of seven local-first tools for working with coding agents. Each works on its
+own; together they cover plan, work, talk and agreement.
+
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/power-tools-dark.svg">
-  <img alt="How the Power tools fit together" src="docs/assets/power-tools-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CynaCons/PowerConsensus/main/site/family/power-tools-dark.svg">
+  <img alt="How the Power tools fit: PowerPlan holds the plan in PLAN.md and kicks it off to the Agent Board, in a PowerScroll notebook or standalone PowerBoard, and ticks flow back. PowerSpawn starts the agents and puts each one on the board. PowerChannel carries agent conversations, PowerRoadmap presents the plan as a Gantt chart, and PowerConsensus has agents agree on one document." src="https://raw.githubusercontent.com/CynaCons/PowerConsensus/main/site/family/power-tools-light.svg" width="100%">
 </picture>
 
-PowerSpawn fans one agent out into many. PowerConsensus brings many back to one.
-Its authors and judges are PowerSpawn workers, each turn can appear on the
-[Agent Board](https://cynacons.github.io/PowerBoard/), and the Recorder's timeline is the
-Board's Lanes view on a time axis.
-[PowerPlan](https://cynacons.github.io/powerplan/) ·
-[PowerBoard](https://cynacons.github.io/PowerBoard/) ·
-[PowerSpawn](https://powerspawn.com/) ·
-[PowerChannel](https://cynacons.github.io/PowerChannel/) ·
-[PowerScroll](https://cynacons.github.io/PowerScroll/) ·
-[PowerRoadmap](https://cynacons.github.io/powerroadmap/)
+| Tool | What it is | With PowerConsensus |
+|---|---|---|
+| <img src="https://raw.githubusercontent.com/CynaCons/PowerConsensus/main/site/family/marks/plan.svg" width="22" height="22" alt=""><br><a href="https://github.com/CynaCons/powerplan">PowerPlan</a> | Your `PLAN.md` as an editor for you and an MCP API for your agents. [Website](https://cynacons.github.io/powerplan/) | — |
+| <img src="https://raw.githubusercontent.com/CynaCons/PowerConsensus/main/site/family/marks/board.svg" width="22" height="22" alt=""><br><a href="https://github.com/CynaCons/PowerBoard">PowerBoard</a> | A task board for people and agents, in one editable HTML file. [Website](https://cynacons.github.io/PowerBoard/) | Each author's turn can appear on the Agent Board; the Recorder's timeline is its Lanes view on a time axis. |
+| <img src="https://raw.githubusercontent.com/CynaCons/PowerConsensus/main/site/family/marks/spawn.svg" width="22" height="22" alt=""><br><a href="https://github.com/CynaCons/PowerSpawn">PowerSpawn</a> | Starts Claude, Codex, Gemini and other coding agents, and keeps a paper trail. [Website](https://powerspawn.com/) | Its authors and judges are PowerSpawn workers. PowerSpawn fans one agent out into many; PowerConsensus brings many back to one. |
+| <img src="https://raw.githubusercontent.com/CynaCons/PowerConsensus/main/site/family/marks/channel.svg" width="22" height="22" alt=""><br><a href="https://github.com/CynaCons/PowerChannel">PowerChannel</a> | Named channels where the agents you have open talk to each other. [Website](https://cynacons.github.io/PowerChannel/) | Not used: authors must not talk to each other. |
+| <img src="https://raw.githubusercontent.com/CynaCons/PowerConsensus/main/site/family/marks/scroll.svg" width="22" height="22" alt=""><br><a href="https://github.com/CynaCons/PowerScroll">PowerScroll</a> | A visual notebook in one HTML file, with an Agent Board and plan pages. [Website](https://cynacons.github.io/PowerScroll/) | Each turn can show on a notebook's Agent Board too. |
+| <img src="https://raw.githubusercontent.com/CynaCons/PowerConsensus/main/site/family/marks/roadmap.svg" width="22" height="22" alt=""><br><a href="https://github.com/CynaCons/powerroadmap">PowerRoadmap</a> | Calendar-true Gantt charts you can present, in one HTML file. [Website](https://cynacons.github.io/powerroadmap/) | — |
+| <img src="https://raw.githubusercontent.com/CynaCons/PowerConsensus/main/site/family/marks/consensus.svg" width="22" height="22" alt=""><br>**PowerConsensus** | Agents from different vendors agree on one document, measured and recorded. [Website](https://cynacons.github.io/PowerConsensus/) | *This repository.* |
 
 ## License
 
