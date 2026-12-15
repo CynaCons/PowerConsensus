@@ -28,6 +28,10 @@ reviewer (B1) have done as well as the full procedure of the earlier run (B2), f
 
 ## 2. What you get, in order
 
+> This was the plan before building started. 0.1 and 0.2 shipped the full procedure (L4) and
+> the one-author baselines (B0, B1) first, so the release order changed: see [PLAN.md](../PLAN.md)
+> for what is done and what comes next. The design below still describes the procedure.
+
 | Release | You get | Done when |
 |---|---|---|
 | **0.1 Run and record** | A B1 run from one command, and the Recorder (Timeline and Record views) | A real B1 run on the first bench case finishes without you, and its `record.html` opens offline showing every turn, prompt and reply |
