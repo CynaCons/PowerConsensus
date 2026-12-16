@@ -33,7 +33,7 @@ model = "gpt-6.3-astra"
 name = "grok"
 tool = "spawn_grok"
 vendor = "xai"
-model = "grok-4.6"
+model = "grok-4.7"
 
 [[judges]]
 name = "judge"

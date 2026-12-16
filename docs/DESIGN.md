@@ -2,6 +2,8 @@
 
 > Status: design, 2026-12-13. A sketch, then two reviews by Fable 5.2, the second
 > a line-by-line check against the owner's recipe and against the PowerSpawn 1.16.2 code.
+> Built since: v0.1.0 (runner, ledger, Recorder) and v0.2.0 (B0/B1, `pcons stop`, bench),
+> both 2026-12-14. [PLAN.md](../PLAN.md) says what is done and what is next.
 > Details of the private bench case are left out of this public copy.
 >
 > Not read for this draft, because they are on the owner's machine: the scripts
@@ -690,8 +692,9 @@ Departures from the recipe first, then choices the recipe leaves open.
 8. **One devlog card per turn**, as PowerSpawn does today, not one per author.
 9. **`terminate_agent` is added to PowerSpawn in 0.4**, not before. Reason:
    nothing runs between steps, and a timeout covers a stuck turn.
+   *(Overtaken: PowerSpawn 1.17.0 added it, and `pcons stop` uses it since 0.2.0.)*
 10. **Tool hue olive** (`#62700f`, lighter in dark) and command name `pcons`.
-    The six other hues are teal, green, violet, amber, blue and rose.
+    The other hues are teal, green, violet, amber, blue, rose and PowerGit's deep blue.
 
 ## 15. Repository, site, family
 
@@ -702,8 +705,9 @@ Departures from the recipe first, then choices the recipe leaves open.
 - Site: family components, `data-tool="consensus"`, screenshots from the
   running Recorder in light and dark, framed with title band, hairline and
   badge. Mark: three dots converging into one, the mirror of PowerSpawn's.
-- A seventh tool means adding its hue, mark and family-bar entry to
-  `site/family/` and copying that folder to the other six repositories.
+- A new tool means adding its hue, mark and family-bar entry to `site/family/`
+  and copying that folder to every other Power tools repository (eight tools
+  since PowerGit joined on 2026-12-16; PowerGit's copy is `website/public/family/`).
 - PowerSpawn: authors and judges are its workers; `board_port` puts each turn
   on the devlog board. PowerPlan: the tool's own PLAN.md. PowerChannel: not
   used, because authors must not talk to each other.
@@ -728,8 +732,7 @@ Departures from the recipe first, then choices the recipe leaves open.
    then the step details and the research basis are taken from the recipe alone.
 2. **Models.** Which three author models for B0 and B1, and which reviewer
    vendor for each?
-3. **`terminate_agent`.** Does your local PowerSpawn have it? The 1.16.2 code
-   does not. If not, is adding it to PowerSpawn fine?
+3. ~~**`terminate_agent`.**~~ Answered: added to PowerSpawn in 1.17.0.
 4. **Budget.** A cap per run (USD, turns, hours), and for the first answer as a
    whole.
-5. **Hue and mark.** Olive and "three dots into one", or something else?
+5. ~~**Hue and mark.**~~ Answered: olive and "three dots into one" are on the family sites.
