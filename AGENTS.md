@@ -100,6 +100,11 @@ Document: each version and the rows that changed. Scorecard: the score against t
 
 ## Part 2: working on this repository
 
+**UI work: read the [Power tools app template](https://github.com/CynaCons/PowerScroll/blob/main/docs/APP.md) first.** It is the one
+shared spec for every Power tools app (shipping form, update flow, header and
+logo, Settings, toolbars, panels, theme, agent bridge, MCP parity) and lists
+where this app still differs. Update its lines for this app when you change them.
+
 - Design: [docs/DESIGN.md](docs/DESIGN.md). Plan: [PLAN.md](PLAN.md), written through
   the PowerPlan MCP when it is available. Change the design document when you change
   a decision it records.
