@@ -706,8 +706,8 @@ Departures from the recipe first, then choices the recipe leaves open.
   running Recorder in light and dark, framed with title band, hairline and
   badge. Mark: three dots converging into one, the mirror of PowerSpawn's.
 - A new tool means adding its hue, mark and family-bar entry to `site/family/`
-  and copying that folder to every other Power tools repository (eight tools
-  since PowerGit joined on 2026-12-16; PowerGit's copy is `website/public/family/`).
+  and copying that folder to every other Power tools repository (nine tools
+  since PowerFlow joined on 2026-12-22; PowerGit's copy is `website/public/family/`).
 - PowerSpawn: authors and judges are its workers; `board_port` puts each turn
   on the devlog board. PowerPlan: the tool's own PLAN.md. PowerChannel: not
   used, because authors must not talk to each other.

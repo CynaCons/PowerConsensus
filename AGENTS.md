@@ -123,7 +123,7 @@ where this app still differs. Update its lines for this app when you change them
 - Host is Windows as well as Linux: `pathlib`, UTF-8, and `core.autocrlf=false` in
   every repository the tool creates.
 - **Site:** `site/` is static HTML on the shared Power tools system in `site/family/`,
-  which is an identical copy in all eight Power tools repositories: change it in one,
+  which is an identical copy in all nine Power tools repositories: change it in one,
   copy it to the others. Screenshots on the site come from the running Recorder,
   framed like the app's diagrams, checked in light and dark. Tool hue: olive `#62700f` (dark `#b8c95a`).
   Rust `#B4552D` marks faults and things that need the owner, nothing else.
