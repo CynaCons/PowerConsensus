@@ -2,7 +2,7 @@
   <img src="https://raw.githubusercontent.com/CynaCons/PowerConsensus/main/site/family/marks/consensus.svg" width="72" height="72" alt="">
 </p>
 
-<h1 align="center">PowerConsensus</h1>
+<h1 align="center">PowerConsensus: several AI agents agree on one document</h1>
 
 <p align="center">
   <b>Many agents, one document, on the record.</b><br>
@@ -140,7 +140,7 @@ ties go to the cheaper variant.
 | 0.4 Ask the owner | Questions and rulings, judge-read claim support, planted-defect fixture |
 | 0.5 The loop | Second case, promotion of kept changes, real runs feeding the bench, MCP server |
 
-## Part of the Power tools
+## Part of Power Tools for AI agents
 
 PowerConsensus is one of nine local-first tools for working with coding agents. Each works on its
 own; together they cover the request, plan, work, talk, review and
@@ -148,7 +148,7 @@ agreement.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CynaCons/PowerConsensus/main/site/family/power-tools-dark.svg">
-  <img alt="How the Power tools fit: PowerFlow works out what you mean and guides the work from your words to the answer. PowerPlan holds the plan in PLAN.md and kicks it off to the Agent Board, in a PowerScroll notebook or standalone PowerBoard, and ticks flow back. PowerSpawn starts the agents and puts each one on the board. PowerChannel carries agent conversations, PowerRoadmap presents the plan as a Gantt chart, and PowerConsensus has agents agree on one document, and PowerGit is where you review what the agents changed." src="https://raw.githubusercontent.com/CynaCons/PowerConsensus/main/site/family/power-tools-light.svg" width="100%">
+  <img alt="How Power Tools for AI agents fit together: PowerFlow works out what you mean and guides the work from your words to the answer. PowerPlan holds the plan in PLAN.md and kicks it off to the Agent Board, in a PowerScroll notebook or standalone PowerBoard, and ticks flow back. PowerSpawn starts the agents and puts each one on the board. PowerChannel carries agent conversations, PowerRoadmap presents the plan as a Gantt chart, and PowerConsensus has agents agree on one document, and PowerGit is where you review what the agents changed." src="https://raw.githubusercontent.com/CynaCons/PowerConsensus/main/site/family/power-tools-light.svg" width="100%">
 </picture>
 
 | Tool | What it is | With PowerConsensus |
